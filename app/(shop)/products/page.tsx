@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ProductGrid } from "@/components/product-card";
+import { ShopFilters } from "@/components/shop-filters";
+import { findProducts, type ShopFilters as F } from "@/lib/products";
+import { collectionName, isCategory } from "@/lib/shared";
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+const read = async (p: Props) => Object.fromEntries(Object.entries(await p.searchParams).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])) as F;
+const heading = (f: F) => (isCategory(f.category) ? collectionName(f.category) : "All watches");
+
+export async function generateMetadata(p: Props): Promise<Metadata> { return { title: heading(await read(p)) }; }
+
+export default async function Shop(props: Props) {
+  const f = await read(props);
+  const r = await findProducts(f);
+  const photo = isCategory(f.category) ? `tile-${f.category}` : "hero";
+  const link = (page: number) => `/products?${new URLSearchParams({ ...(Object.fromEntries(Object.entries(f).filter(([, v]) => v)) as Record<string, string>), page: String(page) })}`;
+  return (
+    <div>
+      <div className="grid grid-cols-[1.3fr_1fr] bg-navy pt-18 text-white lg:grid-cols-2">
+        <h1 className="arrive self-center px-5 py-10 text-4xl sm:px-8 sm:text-6xl lg:px-12 lg:py-16 lg:text-7xl">{heading(f)}</h1>
+        <div className="relative min-h-40 overflow-hidden lg:min-h-64"><Image key={photo} src={`/photos/${photo}.webp`} alt="" fill preload quality={88} sizes="50vw" className="settle object-cover" /></div>
+      </div>
+      <ShopFilters key={JSON.stringify(f)} f={f} total={r.total} />
+      <div className="pt-2">
+      {r.products.length ? <ProductGrid products={r.products} eager={4} color={f.color} /> : (
+        <div className="px-4 py-10 sm:px-7 lg:px-11"><p className="mb-5 text-lg">No watch matches this search. Try fewer words or a wider price range.</p><Link href="/products" className="btn-line">Clear search</Link></div>
+      )}
+      {r.pages > 1 && (
+        <nav aria-label="Pages" className="mt-12 flex items-center justify-center gap-5">
+          {r.page > 1 && <Link className="btn-line" href={link(r.page - 1)}>Previous</Link>}
+          <span className="tabular-nums">Page {r.page} of {r.pages}</span>
+          {r.page < r.pages && <Link className="btn-line" href={link(r.page + 1)}>Next</Link>}
+        </nav>
+      )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # These two are not secrets and appear in the built website. Netlify's secret check must skip them.
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL,ADMIN_EMAIL"

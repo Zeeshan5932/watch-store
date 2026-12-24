@@ -1,0 +1,353 @@
+[
+ {
+  "slug": "aurum-42",
+  "name": "Aurum 42",
+  "category": "men",
+  "brand": "",
+  "price": 48500,
+  "stock": 6,
+  "movement": "Quartz",
+  "strap": "Gold-tone steel",
+  "dial_size": "42 mm",
+  "water_resistance": "5 ATM",
+  "warranty": "1 year",
+  "description": "One colour from clasp to dial. The brushed sunburst face moves from pale to deep gold as your wrist turns.",
+  "images": [
+   "/samples/aurum-42-1.webp",
+   "/samples/aurum-42-2.webp",
+   "/samples/aurum-42-1-silver.webp",
+   "/samples/aurum-42-2-silver.webp"
+  ],
+  "colors": [
+   "Gold",
+   "Silver"
+  ],
+  "photo_colors": {
+   "/samples/aurum-42-1.webp": "Gold",
+   "/samples/aurum-42-2.webp": "Gold",
+   "/samples/aurum-42-1-silver.webp": "Silver",
+   "/samples/aurum-42-2-silver.webp": "Silver"
+  }
+ },
+ {
+  "slug": "rosalind-34",
+  "name": "Rosalind 34",
+  "category": "women",
+  "brand": "",
+  "price": 36900,
+  "stock": 7,
+  "movement": "Quartz",
+  "strap": "Rose gold-tone steel",
+  "dial_size": "34 mm",
+  "water_resistance": "3 ATM",
+  "warranty": "1 year",
+  "description": "An eight-sided case with a frosted edge that catches light like cut sugar. The black dial keeps it quiet enough for the day.",
+  "images": [
+   "/samples/rosalind-34-1.webp",
+   "/samples/rosalind-34-2.webp",
+   "/samples/rosalind-34-3.webp",
+   "/samples/rosalind-34-1-silver.webp",
+   "/samples/rosalind-34-2-silver.webp"
+  ],
+  "colors": [
+   "Rose gold",
+   "Silver"
+  ],
+  "photo_colors": {
+   "/samples/rosalind-34-1.webp": "Rose gold",
+   "/samples/rosalind-34-2.webp": "Rose gold",
+   "/samples/rosalind-34-3.webp": "Rose gold",
+   "/samples/rosalind-34-1-silver.webp": "Silver",
+   "/samples/rosalind-34-2-silver.webp": "Silver"
+  }
+ },
+ {
+  "slug": "calibre-skeleton",
+  "name": "Calibre Skeleton",
+  "category": "sports",
+  "brand": "",
+  "price": 54000,
+  "stock": 3,
+  "movement": "Automatic",
+  "strap": "Black rubber",
+  "dial_size": "44 mm",
+  "water_resistance": "5 ATM",
+  "warranty": "1 year",
+  "description": "The dial is open, so you can watch the movement at work. It winds itself while you wear it.",
+  "images": [
+   "/samples/calibre-skeleton-1.webp",
+   "/samples/calibre-skeleton-2.webp",
+   "/samples/calibre-skeleton-1-black.webp",
+   "/samples/calibre-skeleton-2-black.webp"
+  ],
+  "colors": [
+   "Silver",
+   "Black"
+  ],
+  "photo_colors": {
+   "/samples/calibre-skeleton-1.webp": "Silver",
+   "/samples/calibre-skeleton-2.webp": "Silver",
+   "/samples/calibre-skeleton-1-black.webp": "Black",
+   "/samples/calibre-skeleton-2-black.webp": "Black"
+  }
+ },
+ {
+  "slug": "nocturne-roman",
+  "name": "Nocturne Roman",
+  "category": "men",
+  "brand": "",
+  "price": 32500,
+  "stock": 8,
+  "movement": "Quartz",
+  "strap": "Black leather",
+  "dial_size": "41 mm",
+  "water_resistance": "3 ATM",
+  "warranty": "1 year",
+  "description": "Black on black with polished Roman numerals. It almost disappears until the light finds it.",
+  "images": [
+   "/samples/nocturne-roman-1.webp",
+   "/samples/nocturne-roman-2.webp"
+  ],
+  "colors": [
+   "Black"
+  ],
+  "photo_colors": {}
+ },
+ {
+  "slug": "vermilion-30",
+  "name": "Vermilion 30",
+  "category": "women",
+  "brand": "",
+  "price": 28900,
+  "stock": 5,
+  "movement": "Quartz",
+  "strap": "Red textured leather",
+  "dial_size": "30 mm",
+  "water_resistance": "3 ATM",
+  "warranty": "1 year",
+  "description": "A slim gold-tone case on a deep red strap. A small watch with the confidence of a much larger one.",
+  "images": [
+   "/samples/vermilion-30-1.webp",
+   "/samples/vermilion-30-2.webp",
+   "/samples/vermilion-30-1-brown.webp",
+   "/samples/vermilion-30-2-brown.webp",
+   "/samples/vermilion-30-1-black.webp",
+   "/samples/vermilion-30-2-black.webp"
+  ],
+  "colors": [
+   "Red",
+   "Brown",
+   "Black"
+  ],
+  "photo_colors": {
+   "/samples/vermilion-30-1.webp": "Red",
+   "/samples/vermilion-30-2.webp": "Red",
+   "/samples/vermilion-30-1-brown.webp": "Brown",
+   "/samples/vermilion-30-2-brown.webp": "Brown",
+   "/samples/vermilion-30-1-black.webp": "Black",
+   "/samples/vermilion-30-2-black.webp": "Black"
+  }
+ },
+ {
+  "slug": "aurum-chrono",
+  "name": "Aurum Chrono",
+  "category": "sports",
+  "brand": "",
+  "price": 46500,
+  "stock": 4,
+  "movement": "Quartz chronograph",
+  "strap": "Gold-tone steel",
+  "dial_size": "46 mm",
+  "water_resistance": "10 ATM",
+  "warranty": "1 year",
+  "description": "Three sub-dials, a heavy numbered bezel and a solid steel bracelet. Made to be noticed.",
+  "images": [
+   "/samples/aurum-chrono-1.webp",
+   "/samples/aurum-chrono-2.webp",
+   "/samples/aurum-chrono-1-black.webp",
+   "/samples/aurum-chrono-2-black.webp"
+  ],
+  "colors": [
+   "Gold",
+   "Black"
+  ],
+  "photo_colors": {
+   "/samples/aurum-chrono-1.webp": "Gold",
+   "/samples/aurum-chrono-2.webp": "Gold",
+   "/samples/aurum-chrono-1-black.webp": "Black",
+   "/samples/aurum-chrono-2-black.webp": "Black"
+  }
+ },
+ {
+  "slug": "orbit-smart",
+  "name": "Orbit Smart",
+  "category": "smart",
+  "brand": "",
+  "price": 38500,
+  "stock": 9,
+  "movement": "Smart",
+  "strap": "Brown leather",
+  "dial_size": "44 mm",
+  "water_resistance": "5 ATM",
+  "warranty": "1 year",
+  "description": "A round screen on a leather strap. Steps, heart rate and calls, without looking like a gadget.",
+  "images": [
+   "/samples/orbit-smart-1.webp",
+   "/samples/orbit-smart-2.webp",
+   "/samples/orbit-smart-1-black.webp",
+   "/samples/orbit-smart-2-black.webp"
+  ],
+  "colors": [
+   "Brown",
+   "Black"
+  ],
+  "photo_colors": {
+   "/samples/orbit-smart-1.webp": "Brown",
+   "/samples/orbit-smart-2.webp": "Brown",
+   "/samples/orbit-smart-1-black.webp": "Black",
+   "/samples/orbit-smart-2-black.webp": "Black"
+  }
+ },
+ {
+  "slug": "verdant-gold",
+  "name": "Verdant Gold",
+  "category": "men",
+  "brand": "",
+  "price": 41500,
+  "stock": 5,
+  "movement": "Quartz",
+  "strap": "Gold-tone steel",
+  "dial_size": "40 mm",
+  "water_resistance": "5 ATM",
+  "warranty": "1 year",
+  "description": "A black sunray dial framed in warm gold-tone steel. The bracelet tapers toward the clasp and sits flat.",
+  "images": [
+   "/samples/verdant-gold-1.webp",
+   "/samples/verdant-gold-2.webp",
+   "/samples/verdant-gold-1-silver.webp",
+   "/samples/verdant-gold-2-silver.webp"
+  ],
+  "colors": [
+   "Gold",
+   "Silver"
+  ],
+  "photo_colors": {
+   "/samples/verdant-gold-1.webp": "Gold",
+   "/samples/verdant-gold-2.webp": "Gold",
+   "/samples/verdant-gold-1-silver.webp": "Silver",
+   "/samples/verdant-gold-2-silver.webp": "Silver"
+  }
+ },
+ {
+  "slug": "linea-38",
+  "name": "Linea 38",
+  "category": "men",
+  "brand": "",
+  "price": 19900,
+  "stock": 12,
+  "movement": "Quartz",
+  "strap": "Black leather",
+  "dial_size": "38 mm",
+  "water_resistance": "3 ATM",
+  "warranty": "1 year",
+  "description": "White dial, thin markers, black strap. Nothing to adjust and nothing to tire of.",
+  "images": [
+   "/samples/linea-38-1.webp",
+   "/samples/linea-38-2.webp",
+   "/samples/linea-38-1-brown.webp",
+   "/samples/linea-38-2-brown.webp"
+  ],
+  "colors": [
+   "Black",
+   "Brown"
+  ],
+  "photo_colors": {
+   "/samples/linea-38-1.webp": "Black",
+   "/samples/linea-38-2.webp": "Black",
+   "/samples/linea-38-1-brown.webp": "Brown",
+   "/samples/linea-38-2-brown.webp": "Brown"
+  }
+ },
+ {
+  "slug": "halo-white",
+  "name": "Halo White",
+  "category": "smart",
+  "brand": "",
+  "price": 24500,
+  "stock": 10,
+  "movement": "Smart",
+  "strap": "White silicone",
+  "dial_size": "41 mm",
+  "water_resistance": "5 ATM",
+  "warranty": "1 year",
+  "description": "A bright, simple screen and a soft white strap that wipes clean. Light enough to sleep in.",
+  "images": [
+   "/samples/halo-white-1.webp",
+   "/samples/halo-white-2.webp",
+   "/samples/halo-white-1-black.webp",
+   "/samples/halo-white-2-black.webp"
+  ],
+  "colors": [
+   "White",
+   "Black"
+  ],
+  "photo_colors": {
+   "/samples/halo-white-1.webp": "White",
+   "/samples/halo-white-2.webp": "White",
+   "/samples/halo-white-1-black.webp": "Black",
+   "/samples/halo-white-2-black.webp": "Black"
+  }
+ },
+ {
+  "slug": "taupe-32",
+  "name": "Taupe 32",
+  "category": "women",
+  "brand": "",
+  "price": 17500,
+  "stock": 9,
+  "movement": "Quartz",
+  "strap": "Taupe leather",
+  "dial_size": "32 mm",
+  "water_resistance": "3 ATM",
+  "warranty": "1 year",
+  "description": "A clean white face, slim rose-tone markers and a soft taupe strap that goes with everything.",
+  "images": [
+   "/samples/taupe-32-1.webp",
+   "/samples/taupe-32-2.webp",
+   "/samples/taupe-32-1-brown.webp",
+   "/samples/taupe-32-2-brown.webp"
+  ],
+  "colors": [
+   "Grey",
+   "Brown"
+  ],
+  "photo_colors": {
+   "/samples/taupe-32-1.webp": "Grey",
+   "/samples/taupe-32-2.webp": "Grey",
+   "/samples/taupe-32-1-brown.webp": "Brown",
+   "/samples/taupe-32-2-brown.webp": "Brown"
+  }
+ },
+ {
+  "slug": "frame-black",
+  "name": "Frame Black",
+  "category": "smart",
+  "brand": "",
+  "price": 21900,
+  "stock": 0,
+  "movement": "Smart",
+  "strap": "Black silicone",
+  "dial_size": "42 mm",
+  "water_resistance": "5 ATM",
+  "warranty": "1 year",
+  "description": "Large numbers you can read in full sun, in a flat black case with a comfortable strap.",
+  "images": [
+   "/samples/frame-black-1.webp",
+   "/samples/frame-black-2.webp"
+  ],
+  "colors": [
+   "Black"
+  ],
+  "photo_colors": {}
+ }
+]

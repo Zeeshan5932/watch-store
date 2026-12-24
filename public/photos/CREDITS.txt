@@ -1,0 +1,22 @@
+Photos from Unsplash (free licence, https://unsplash.com/license).
+Some dials show a small maker's name. Replace the sample watches with your own stock photos before selling.
+
+roman: https://images.unsplash.com/photo-1652897979790-3e6ece97c8ab
+linea: https://images.unsplash.com/photo-1616928231359-fc8b7e244c3b
+aurum: https://images.unsplash.com/photo-1541778480-fc1752bbc2a9
+rose1: https://images.unsplash.com/photo-1772949399808-7020b02896b9
+rose2: https://images.unsplash.com/photo-1772949399823-dcd1678fcce7
+rose3: https://images.unsplash.com/photo-1772949400376-5965cc2256ea
+red1: https://images.unsplash.com/photo-1651735060117-db464f215a6c
+red2: https://images.unsplash.com/photo-1651735060244-781017915251
+green1: https://images.unsplash.com/photo-1786284684500-57307a684c84
+green2: https://images.unsplash.com/photo-1786284684390-5a810cb31da0
+skeleton: https://images.unsplash.com/photo-1657235895095-e043ce2ebf41
+chrono: https://images.unsplash.com/photo-1613704193420-a53cab02d194
+smart1: https://images.unsplash.com/photo-1690729125175-fcda275386e4
+white1: https://images.unsplash.com/photo-1660844817855-3ecc7ef21f12
+white2: https://images.unsplash.com/photo-1658993376064-dd47b2da0e97
+frame: https://images.unsplash.com/photo-1696688713460-de12ac76ebc6
+move: https://images.unsplash.com/photo-1731446451174-f03dedf514ff
+suit: https://images.unsplash.com/photo-1472417583565-62e7bdeda490
+taupe: https://images.unsplash.com/photo-1524592094714-0f0654e20314

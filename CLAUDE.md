@@ -1,0 +1,29 @@
+@AGENTS.md
+
+# Watch Store
+Online watch shop for Pakistan (cash on delivery) with a private admin panel. Next.js App Router, TypeScript, Tailwind 4, Postgres.
+
+## Commands
+- `npm run dev` starts http://localhost:3000, admin at /admin (login in `.env.local`)
+- `npm test` runs order, stock and search tests on an in-memory database
+- `npm run typecheck`, `npm run build`
+- Stop `npm run dev` before opening `data/db` from another process. The local database allows one process.
+
+## Where things are
+- `app/(shop)` customer pages, `app/admin` admin pages and `actions.ts`
+- `lib/db.ts` database: local PGlite in `data/` when `DATABASE_URL` is empty, otherwise Supabase. Same SQL for both.
+- `lib/orders.ts` placing orders, stock and status changes. `lib/storage.ts` watch photos. `lib/reviews.ts` reviews (delivered orders only). `lib/faq.ts` FAQ answers, also used by the chat helper in `lib/helper.ts` (fixed rules, no AI service). `lib/shared.ts` types, categories, store name.
+- `db/schema.sql` tables, `db/samples.json` sample watches (added only when a local database is first created). `npm run samples` adds missing ones later, `npm run samples:replace` swaps the old drawn ones
+- `app/globals.css` colours, buttons and all animations
+- `public/photos` home and shop banners, `tile-*` category photos, `public/samples` sample watch photos (4:5)
+
+## Rules
+- Live settings are in `.env.live`, read only by `npm run db:setup`. `next.config.ts` sets `HOSTED_ON` and `SITE_URL` while building.
+- Every admin page and action must call `requireAdmin()` first.
+- Prices, totals and stock are always decided on the server, inside one transaction. Never trust the browser.
+- `db/schema.sql` runs on every start. New columns go at its end with `add column if not exists`.
+- `products.photo_colors` says which colour each photo shows. Always pick photos with `photosFor()`.
+- Easypaisa and JazzCash are manual transfers: only the owner marks an order paid, never the customer.
+- Prices are whole rupees. Times are shown in Asia/Karachi.
+- Animations are CSS only and must respect `prefers-reduced-motion`. Keep checkout and admin plain.
+- `data/`, `.env.local` and `.env.live` hold real data and secrets. Never commit or delete them without asking.

@@ -1,0 +1,94 @@
+// Safe to use in both server and browser code.
+export const STORE_NAME = "Watch Store";
+export const LOW_STOCK = 3;
+export const MAX_IMAGES = 12;
+
+export const CATEGORIES = [
+  { id: "men", label: "Men" },
+  { id: "women", label: "Women" },
+  { id: "smart", label: "Smart" },
+  { id: "sports", label: "Sports" },
+] as const;
+export type Category = (typeof CATEGORIES)[number]["id"];
+export const isCategory = (v: unknown): v is Category => CATEGORIES.some((c) => c.id === v);
+export const categoryLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? id;
+
+export type OrderStatus = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled" | "returned";
+export const STATUS_LABEL: Record<OrderStatus, string> = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  returned: "Returned",
+};
+/** Which status an order may move to next. */
+export const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = {
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["shipped", "cancelled"],
+  shipped: ["delivered", "returned"],
+  delivered: ["returned"],
+  cancelled: [],
+  returned: [],
+};
+
+export type Product = {
+  id: string; slug: string; name: string; category: Category; brand: string; movement: string;
+  strap: string; dial_size: string; water_resistance: string; warranty: string; description: string;
+  price: number; stock: number; images: string[]; colors: string[]; photo_colors: Record<string, string>; active: boolean; featured: boolean; created_at: Date;
+  /** Only filled in for shop lists and the watch page. */
+  rating?: number | null; reviews?: number;
+};
+/** Colours the shop can offer. Add a line here to offer another one. */
+export const COLORS = [
+  { name: "Black", hex: "#17181b" }, { name: "Silver", hex: "#c9ccd1" }, { name: "Gold", hex: "#c9a04e" }, { name: "Rose gold", hex: "#cf9379" },
+  { name: "White", hex: "#ffffff" }, { name: "Grey", hex: "#7c8087" }, { name: "Blue", hex: "#24406f" }, { name: "Green", hex: "#24523d" },
+  { name: "Brown", hex: "#6b4327" }, { name: "Red", hex: "#a02a25" },
+];
+/** The photos for one colour first, then the ones that fit every colour. Without a photo in that colour, the other photos stay. */
+export function photosFor(p: Pick<Product, "images" | "photo_colors">, color: string) {
+  const own = p.images.filter((u) => color && p.photo_colors[u] === color), any = p.images.filter((u) => !p.photo_colors[u]);
+  return own.length || any.length ? [...own, ...any] : p.images;
+}
+export const colorHex = (name: string) => COLORS.find((c) => c.name === name)?.hex ?? "#999999";
+
+export const WALLETS = ["easypaisa", "jazzcash"] as const;
+export type Wallet = (typeof WALLETS)[number];
+export type PayMethod = "cod" | Wallet;
+export const PAY_LABEL: Record<PayMethod, string> = { cod: "Cash on delivery", easypaisa: "Easypaisa", jazzcash: "JazzCash" };
+export const isWallet = (m: unknown): m is Wallet => WALLETS.includes(m as Wallet);
+/** Cash always works. A wallet is offered once its account number is saved in admin settings. */
+export const payMethods = (s: Settings): PayMethod[] => ["cod", ...WALLETS.filter((w) => s[`${w}_number`])];
+
+export type Settings = { delivery_fee: number; free_delivery_over: number; whatsapp: string; email: string } & Record<`${Wallet}_${"name" | "number"}`, string>;
+export type Order = {
+  id: string; order_no: string; token: string; name: string; phone: string; address: string; city: string;
+  subtotal: number; delivery_fee: number; total: number; status: OrderStatus; stock_restored: boolean; created_at: Date;
+  payment_method: PayMethod; payment_ref: string; paid: boolean;
+};
+export type OrderItem = { id: string; product_id: string | null; product_name: string; color: string; quantity: number; price: number; slug?: string | null };
+export type Review = { id: string; name: string; rating: number; body: string; visible: boolean; created_at: Date };
+
+export const money = (n: number) => `Rs ${n.toLocaleString("en-US")}`;
+
+export function deliveryFee(subtotal: number, s: Pick<Settings, "delivery_fee" | "free_delivery_over">) {
+  return s.free_delivery_over > 0 && subtotal >= s.free_delivery_over ? 0 : s.delivery_fee;
+}
+
+/** Turns 0300 1234567, +92 300 1234567 or 923001234567 into 03001234567. Returns null if it is not a Pakistani mobile number. */
+export function normalizePhone(input: string): string | null {
+  let d = input.replace(/[\s()+.-]/g, "");
+  if (d.startsWith("0092")) d = d.slice(4);
+  else if (d.startsWith("92")) d = d.slice(2);
+  if (d.startsWith("3")) d = "0" + d;
+  return /^03\d{9}$/.test(d) ? d : null;
+}
+
+const dateFmt = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" });
+export const formatDate = (d: Date | string) => dateFmt.format(new Date(d));
+export const isUuid = (v: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
+export const whatsappLink = (phone: string, text: string) =>
+  `https://wa.me/92${phone.slice(1)}?text=${encodeURIComponent(text)}`;
+
+/** "Men's watches", "Smart watches" */
+export const collectionName = (id: Category) => (id === "men" ? "Men’s" : id === "women" ? "Women’s" : categoryLabel(id)) + " watches";
