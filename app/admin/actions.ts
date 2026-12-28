@@ -1,11 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireAdmin, signIn, signOut } from "@/lib/auth";
+import { isOwnerEmail, requireAdmin, requireEditor, signIn, signOut } from "@/lib/auth";
 import { query, tx } from "@/lib/db";
 import { changeStatus, markPaid, UserError } from "@/lib/orders";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { COLORS, isCategory, isUuid, MAX_IMAGES, normalizePhone, type OrderStatus } from "@/lib/shared";
+import { addStaff, removeStaff, setStaffEdit, setStaffPassword } from "@/lib/staff";
 import { isOwnImage, removeUnusedImages } from "@/lib/storage";
 
 export type FormState = { error?: string; ok?: string };
@@ -21,7 +22,7 @@ export async function login(_: FormState, f: FormData): Promise<FormState> {
 export async function logout() { await signOut(); redirect("/admin/login"); }
 
 export async function saveProduct(_: FormState, f: FormData): Promise<FormState> {
-  await requireAdmin();
+  const user = await requireEditor();
   const id = String(f.get("id") ?? "");
   const name = text(f, "name", 120), category = f.get("category"), price = whole(f, "price"), stock = whole(f, "stock");
   const images = [...new Set(f.getAll("images").map(String))];
@@ -37,7 +38,7 @@ export async function saveProduct(_: FormState, f: FormData): Promise<FormState>
   if (stray) return { error: `A photo shows ${stray.slice(0, 20)}, but that colour is not ticked. Tick it under Colours, or change the photo to "Any colour".` };
   const values = [name, category, text(f, "brand", 60), text(f, "movement", 60), text(f, "strap", 60), text(f, "dial_size", 40),
     text(f, "water_resistance", 40), text(f, "warranty", 60), text(f, "description", 4000), price, stock, images, f.get("active") === "on",
-    picked, f.get("featured") === "on", JSON.stringify(photoColors)];
+    picked, f.get("featured") === "on", JSON.stringify(photoColors), user.name];
 
   if (id) {
     if (!isUuid(id)) return { error: "Watch not found." };
@@ -51,7 +52,7 @@ export async function saveProduct(_: FormState, f: FormData): Promise<FormState>
       // The first colour is chosen for the customer, so keep the order the watch already had.
       values[13] = [...old.colors.filter((c) => picked.includes(c)), ...picked.filter((c) => !old.colors.includes(c))];
       await q(`update products set name=$2, category=$3, brand=$4, movement=$5, strap=$6, dial_size=$7, water_resistance=$8,
-        warranty=$9, description=$10, price=$11, stock=$12, images=$13, active=$14, colors=$15, featured=$16, photo_colors=$17::jsonb where id=$1`, [id, ...values]);
+        warranty=$9, description=$10, price=$11, stock=$12, images=$13, active=$14, colors=$15, featured=$16, photo_colors=$17::jsonb, changed_by=$18, changed_at=now() where id=$1`, [id, ...values]);
       return { old: old.images };
     });
     if ("error" in result) return { error: result.error };
@@ -63,8 +64,8 @@ export async function saveProduct(_: FormState, f: FormData): Promise<FormState>
       const taken = new Set((await q<{ slug: string }>("select slug from products where slug = $1 or slug like $1 || '-%'", [base])).map((r) => r.slug));
       let slug = base;
       for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
-      await q(`insert into products (slug,name,category,brand,movement,strap,dial_size,water_resistance,warranty,description,price,stock,images,active,colors,featured,photo_colors)
-        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb)`, [slug, ...values]);
+      await q(`insert into products (slug,name,category,brand,movement,strap,dial_size,water_resistance,warranty,description,price,stock,images,active,colors,featured,photo_colors,added_by)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18)`, [slug, ...values]);
     });
   }
   redirect(`/admin/products?done=${id ? "saved" : "added"}`);
@@ -77,8 +78,8 @@ export async function deleteProducts(f: FormData) {
   redirect(`/admin/products?done=deleted&n=${gone.length}`);
 }
 export async function toggleActive(f: FormData) {
-  await requireAdmin();
-  await query("update products set active = $2 where id = any($1::uuid[])", [ids(f), f.get("active") === "true"]);
+  const user = await requireEditor();
+  await query("update products set active = $2, changed_by = $3, changed_at = now() where id = any($1::uuid[])", [ids(f), f.get("active") === "true", user.name]);
   revalidatePath("/admin/products");
 }
 
@@ -128,4 +129,34 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
     [fee, free, whatsapp, email, text(f, "easypaisa_name", 80), easypaisa, text(f, "jazzcash_name", 80), jazzcash]);
   revalidatePath("/admin/settings");
   return { ok: "Saved. The shop shows it now." };
+}
+
+export async function createStaff(_: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  const name = text(f, "name", 60), email = text(f, "email", 200).toLowerCase(), password = String(f.get("password") ?? "");
+  if (name.length < 2) return { error: "Enter your colleague's name." };
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Enter a full email address." };
+  if (password.length < 10 || password.length > 200) return { error: "Use a password of at least 10 characters." };
+  if (isOwnerEmail(email)) return { error: "This is your own login. Use another email for your colleague." };
+  if (!(await addStaff({ name, email, password, canEdit: f.get("can_edit") === "on" }))) return { error: "A colleague with this email already exists." };
+  revalidatePath("/admin/staff");
+  return { ok: `${name} can log in now.` };
+}
+export async function changeStaffPassword(_: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  const [id] = ids(f), password = String(f.get("password") ?? "");
+  if (!id) return { error: "Colleague not found." };
+  if (password.length < 10 || password.length > 200) return { error: "Use a password of at least 10 characters." };
+  await setStaffPassword(id, password);
+  return { ok: "Password changed. The old one no longer works." };
+}
+export async function toggleStaffEdit(f: FormData) {
+  await requireAdmin();
+  for (const id of ids(f)) await setStaffEdit(id, f.get("can_edit") === "true");
+  revalidatePath("/admin/staff");
+}
+export async function deleteStaff(f: FormData) {
+  await requireAdmin();
+  for (const id of ids(f)) await removeStaff(id);
+  revalidatePath("/admin/staff");
 }

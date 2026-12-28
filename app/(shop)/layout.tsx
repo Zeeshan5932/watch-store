@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Helper } from "@/components/helper";
+import { Logo } from "@/components/logo";
 import { payWays } from "@/lib/faq";
 import { getSettings } from "@/lib/products";
-import { CATEGORIES, collectionName, STORE_NAME, whatsappLink } from "@/lib/shared";
+import { CATEGORIES, collectionName, whatsappLink } from "@/lib/shared";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +17,11 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <Header />
       <main id="main" className="flex-1">{children}</main>
       <Helper />
-      <footer className="bg-navy text-white">
-        <div className="grid gap-12 px-5 py-20 sm:grid-cols-[2fr_1fr_1fr] sm:px-8 lg:px-12">
+      <footer className="bg-navy-deep text-white">
+        <div className="grid gap-12 px-5 py-20 lg:py-28 sm:grid-cols-[2fr_1fr_1fr] sm:px-8 lg:px-12">
           <div className="max-w-sm">
-            <p className="font-display text-4xl font-semibold tracking-tight">{STORE_NAME}</p>
-            <p className="mt-3 text-white/80">Watches delivered across Pakistan. We call to confirm every order. Pay by {payWays(s)}.</p>
+            <p><Logo className="text-6xl" /></p>
+            <p className="mt-6 text-white/80">Watches delivered across Pakistan. We call to confirm every order. Pay by {payWays(s)}.</p>
             {s.whatsapp && <a className="btn-gold mt-6" href={whatsappLink(s.whatsapp, "Hello, I have a question about a watch.")} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>}
           </div>
           <nav aria-label="Categories"><ul>{CATEGORIES.map((c) => <li key={c.id}><Link className={a} href={`/products?category=${c.id}`}>{collectionName(c.id)}</Link></li>)}</ul></nav>

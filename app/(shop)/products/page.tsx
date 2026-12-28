@@ -15,13 +15,15 @@ export async function generateMetadata(p: Props): Promise<Metadata> { return { t
 export default async function Shop(props: Props) {
   const f = await read(props);
   const r = await findProducts(f);
-  const photo = isCategory(f.category) ? `tile-${f.category}` : "hero";
+  const photo = isCategory(f.category) ? f.category : "hero";
+  const at = { hero: "50% 42%", men: "50% 26%", women: "50% 50%", smart: "50% 62%", sports: "50% 48%" }[photo];
   const link = (page: number) => `/products?${new URLSearchParams({ ...(Object.fromEntries(Object.entries(f).filter(([, v]) => v)) as Record<string, string>), page: String(page) })}`;
   return (
     <div>
-      <div className="grid grid-cols-[1.3fr_1fr] bg-navy pt-18 text-white lg:grid-cols-2">
-        <h1 className="arrive self-center px-5 py-10 text-4xl sm:px-8 sm:text-6xl lg:px-12 lg:py-16 lg:text-7xl">{heading(f)}</h1>
-        <div className="relative min-h-40 overflow-hidden lg:min-h-64"><Image key={photo} src={`/photos/${photo}.webp`} alt="" fill preload quality={88} sizes="50vw" className="settle object-cover" /></div>
+      <div className="relative flex h-72 items-end overflow-hidden bg-navy-deep text-white sm:h-96 lg:h-[30rem]">
+        <Image key={photo} src={`/photos/${photo}.webp`} alt="" fill preload quality={88} sizes="100vw" style={{ objectPosition: at }} className="settle object-cover" />
+        <div className="absolute inset-0 bg-linear-to-t from-navy-deep/90 via-navy-deep/25 to-transparent" />
+        <h1 className="arrive relative px-5 pb-8 text-5xl sm:px-8 sm:text-6xl lg:px-12 lg:pb-12 lg:text-8xl">{heading(f)}</h1>
       </div>
       <ShopFilters key={JSON.stringify(f)} f={f} total={r.total} />
       <div className="pt-2">

@@ -35,7 +35,7 @@
 @layer components {
   .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
   .btn-navy { @apply btn bg-navy text-white hover:bg-navy-deep; }
-  .btn-gold { @apply btn bg-[#e0b563] text-navy-deep hover:bg-gold-light; }
+  .btn-gold { @apply btn bg-gold-light text-navy-deep hover:bg-white; }
   .btn-line { @apply btn border border-[#8b94a7] bg-white hover:border-navy; }
   .btn-danger { @apply btn bg-danger text-white hover:brightness-90; }
   .field { @apply block rounded min-h-12 w-full border border-[#8b94a7] bg-white px-3.5 py-2.5 text-base text-navy placeholder:text-navy-soft/80 focus:border-navy; }

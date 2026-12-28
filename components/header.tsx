@@ -3,8 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/lib/cart";
-import { CATEGORIES, STORE_NAME } from "@/lib/shared";
+import { CATEGORIES } from "@/lib/shared";
 import { CartLines, CartTotals } from "./cart-view";
+import { Logo } from "./logo";
 
 export const OPEN_CART = "open-cart";
 const Close = ({ onClick, label }: { onClick: () => void; label: string }) => (
@@ -37,7 +38,7 @@ export function Header() {
           <button type="button" onClick={() => menu.current?.showModal()} aria-label="Open menu" className="-ml-3 grid size-12 place-items-center lg:hidden">
             <svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M3 9.5h20M3 16.5h20" /></svg>
           </button>
-          <Link href="/" className="py-2 text-center font-display text-[1.6rem] leading-none font-semibold tracking-tight whitespace-nowrap lg:order-1 lg:text-3xl">{STORE_NAME}</Link>
+          <Link href="/" className="py-2 lg:order-1"><Logo className="text-[1.75rem] lg:text-[2rem]" /></Link>
           <div className="flex items-center justify-end gap-8 font-medium lg:order-3">
             <Link href="/faq" className={`${link} hidden lg:block`}>Questions</Link>
             <Link href="/track" className={`${link} hidden lg:block`}>Track order</Link>

@@ -10,10 +10,11 @@ import { categoryCounts, featuredProducts, getSettings, newestProducts, priceBan
 import { latestReviews } from "@/lib/reviews";
 import { collectionName, photosFor, type Category } from "@/lib/shared";
 
-const TILES: Category[] = ["men", "women", "smart", "sports"];
+/** Wide photo, the part of it to keep on every screen, and the width on large screens. */
+const TILES: [Category, string, string][] = [["men", "object-[50%_24%]", "lg:col-span-7"], ["women", "object-[62%_50%]", "lg:col-span-5"], ["smart", "object-[25%_60%]", "lg:col-span-5"], ["sports", "object-[55%_50%]", "lg:col-span-7"]];
 
 export default async function Home() {
-  const [featured, newest, counts, bands, reviews, s] = await Promise.all([featuredProducts(4), newestProducts(10), categoryCounts(), priceBands(), latestReviews(3), getSettings()]);
+  const [featured, newest, counts, bands, reviews, s] = await Promise.all([featuredProducts(4), newestProducts(8), categoryCounts(), priceBands(), latestReviews(3), getSettings()]);
   const hero = featured.map((p) => ({ ...p, images: photosFor(p, p.colors[0] ?? "") })).map((p) => ({ id: p.id, slug: p.slug, name: p.name, price: p.price, image: p.images[1] ?? p.images[0], thumb: p.images[0], color: p.colors[0] ?? "" }));
   const many = (n: number) => `${n} ${n === 1 ? "watch" : "watches"}`;
   const h2 = "text-4xl sm:text-5xl lg:text-6xl", side = "px-5 sm:px-8 lg:px-12";
@@ -21,32 +22,44 @@ export default async function Home() {
     <>
       {hero.length > 0 ? <Hero watches={hero} pay={payWays(s)} /> : <div className={`${side} pt-40`}><h1 className="text-5xl">New watches are coming soon.</h1></div>}
 
-      <section className={`${side} pt-16 lg:pt-24`}>
-        <h2 className={h2}>Who is it for?</h2>
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:mt-12 lg:grid-cols-4">
-          {TILES.map((c) => (
-            <Link key={c} href={`/products?category=${c}`} className="group rise block">
-              <span className="relative block aspect-[4/5] overflow-hidden rounded bg-mist"><Image src={`/photos/tile-${c}.webp`} alt="" fill quality={88} sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover transition-transform duration-[1400ms] ease-out-soft group-hover:scale-105" /></span>
-              <span className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4"><span className="text-lg font-semibold underline-offset-4 group-hover:underline sm:text-xl">{collectionName(c)}</span><span className="text-navy-soft">{many(counts[c] ?? 0)}</span></span>
+      <section className="pt-20 lg:pt-32">
+        <h2 className={`${side} ${h2}`}>Shop by collection</h2>
+        <div className="mt-8 grid gap-1 lg:mt-14 lg:grid-cols-12">
+          {TILES.map(([c, at, wide]) => (
+            <Link key={c} href={`/products?category=${c}`} className={`group relative block h-72 overflow-hidden bg-navy-deep text-white sm:h-96 lg:h-[34rem] ${wide}`}>
+              <Image src={`/photos/${c}.webp`} alt="" fill quality={88} sizes="(min-width: 1024px) 60vw, 100vw" className={`object-cover transition-transform duration-[1800ms] ease-out-soft motion-safe:group-hover:scale-105 ${at}`} />
+              <span className="absolute inset-0 bg-linear-to-t from-navy-deep/85 via-navy-deep/10 to-transparent" />
+              <span className={`absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-4 pb-6 lg:pb-10 ${side}`}><span className="font-display text-[1.65rem] whitespace-nowrap underline decoration-transparent decoration-1 underline-offset-8 transition-colors duration-300 group-hover:decoration-white sm:text-4xl lg:text-5xl">{collectionName(c)}</span><span className="whitespace-nowrap text-white/85">{many(counts[c] ?? 0)}</span></span>
             </Link>
           ))}
         </div>
       </section>
 
       {newest.length > 0 && (
-        <section className="pt-20 lg:pt-32">
+        <section className="pt-24 lg:pt-40">
           <div className={`mb-8 flex flex-wrap items-end justify-between gap-4 lg:mb-12 ${side}`}><h2 className={h2}>New arrivals</h2><Link href="/products" className="link py-2 text-lg">See all watches</Link></div>
           <ProductGrid products={newest} />
         </section>
       )}
 
+      <section className="relative mt-24 overflow-hidden bg-[#020206] text-white lg:mt-40">
+        <div className="relative aspect-[4/3] max-lg:mask-b-from-60% lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[68%] lg:mask-l-from-60%"><Image src="/photos/movement.webp" alt="The gears inside a mechanical watch" fill quality={88} sizes="(min-width: 1024px) 68vw, 100vw" className="drift object-cover" /></div>
+        <div className={`relative pb-20 lg:py-44 ${side}`}>
+          <div className="max-w-lg">
+            <h2 className={h2}>Automatic or quartz?</h2>
+            <dl className="mt-10 space-y-7 text-lg">
+              <div><dt className="font-semibold">Automatic</dt><dd className="mt-1 text-white/80">Gears and a spring. It winds itself as your wrist moves, so it never needs a battery.</dd><dd><Link href="/products?q=automatic" className="link inline-flex min-h-11 items-center">See automatic watches</Link></dd></div>
+              <div><dt className="font-semibold">Quartz</dt><dd className="mt-1 text-white/80">A small battery keeps the time. Very exact, light, and ready whenever you pick it up.</dd><dd><Link href="/products?q=quartz" className="link inline-flex min-h-11 items-center">See quartz watches</Link></dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
       {bands.length > 1 && (
-        <section className="mt-20 bg-gold-light lg:mt-32">
-          <div className={`${side} grid gap-8 py-16 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-24`}>
-            <h2 className={h2}>Start with your budget</h2>
-            <div className="border-t border-navy/30">{bands.map((b) => (
-              <Link key={b.label} href={b.href} className="group flex items-baseline justify-between gap-5 border-b border-navy/30 py-5 lg:py-6"><span className="font-display text-2xl underline-offset-8 group-hover:underline sm:text-4xl">{b.label}</span><span className="whitespace-nowrap">{many(b.count)}</span></Link>))}
-            </div>
+        <section className={`${side} grid gap-8 py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-36`}>
+          <h2 className={h2}>Start with your budget</h2>
+          <div className="border-t border-navy/25">{bands.map((b) => (
+            <Link key={b.label} href={b.href} className="group flex items-baseline justify-between gap-5 border-b border-navy/25 py-6 lg:py-8"><span className="font-display text-2xl underline-offset-8 group-hover:underline group-hover:decoration-1 sm:text-4xl">{b.label}</span><span className="whitespace-nowrap text-navy-soft">{many(b.count)}</span></Link>))}
           </div>
         </section>
       )}

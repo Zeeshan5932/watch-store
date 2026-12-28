@@ -1,6 +1,6 @@
 "use client";
 import { startTransition as startAction, useActionState, useEffect, useRef, useState } from "react";
-import { deleteProducts, deleteReview, login, saveProduct, saveSettings, setPaid, setStatus, type FormState } from "@/app/admin/actions";
+import { changeStaffPassword, createStaff, deleteProducts, deleteReview, deleteStaff, login, saveProduct, saveSettings, setPaid, setStatus, type FormState } from "@/app/admin/actions";
 import { CATEGORIES, COLORS, MAX_IMAGES, PAY_LABEL, WALLETS, type OrderStatus, type Product, type Settings } from "@/lib/shared";
 
 const Msg = ({ s }: { s: FormState }) => <div aria-live="polite">{s.error && <p className="notice">{s.error}</p>}{s.ok && <p className="text-ok">{s.ok}</p>}</div>;
@@ -163,6 +163,7 @@ export function ProductForm({ p }: { p?: Product }) {
         <div className="grid grid-cols-2 gap-4">
           {t("brand", "Brand")}{t("movement", "Movement", "Quartz")}{t("dial_size", "Case size", "40 mm")}{t("strap", "Strap", "Brown leather")}{t("water_resistance", "Water resistance", "5 ATM")}{t("warranty", "Warranty", "1 year")}
         </div>
+        <p className="text-sm text-navy-soft">Write the case size with mm, for example 40 mm. The shop uses it to show the watch on the customer&apos;s wrist.</p>
       </div>
       <div className="space-y-6">
         <Photos initial={p?.images ?? []} colors={p?.photo_colors ?? {}} onBusy={setUp} />
@@ -212,5 +213,42 @@ export function SettingsForm({ s: v }: { s: Settings }) {
       <Msg s={s} />
       <button className="btn-navy" disabled={busy}>{busy ? "Saving…" : "Save settings"}</button>
     </form>
+  );
+}
+
+const NewPassword = () => <label className="block"><span className="label">Password</span><input className="field" name="password" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} minLength={10} maxLength={200} required /><span className="mt-1.5 block text-sm text-navy-soft">At least 10 characters. It is not shown again, so note it now.</span></label>;
+export function AddStaffForm() {
+  const [s, run, busy] = useActionState(createStaff, {} as FormState);
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startAction(() => run(f)); }} className="mt-4 space-y-5">
+      <label className="block"><span className="label">Name</span><input className="field" name="name" autoComplete="off" required maxLength={60} /></label>
+      <label className="block"><span className="label">Email</span><input className="field" name="email" type="email" autoComplete="off" required maxLength={200} /></label>
+      <NewPassword />
+      <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="can_edit" defaultChecked className="size-5 accent-navy" />Can add and change watches</label>
+      <p className="text-sm text-navy-soft">Without the tick they can only look at watches, prices and stock.</p>
+      <Msg s={s} />
+      <button className="btn-navy" disabled={busy}>{busy ? "Adding…" : "Add colleague"}</button>
+    </form>
+  );
+}
+export function StaffPassword({ id, name }: { id: string; name: string }) {
+  const [s, run, busy] = useActionState(changeStaffPassword, {} as FormState);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" aria-expanded={open} className="min-h-11 px-2 underline underline-offset-4" onClick={() => setOpen(!open)}>New password</button>
+      {open && <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startAction(() => run(f)); }} aria-label={`New password for ${name}`} className="order-last w-full max-w-sm space-y-3 px-2 py-3"><input type="hidden" name="id" value={id} /><NewPassword /><Msg s={s} /><button className="btn-navy" disabled={busy}>Save password</button></form>}
+    </>
+  );
+}
+export function RemoveStaff({ id, name }: { id: string; name: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" className="min-h-11 px-2 text-danger underline underline-offset-4" onClick={() => dialog.current?.showModal()} aria-label={`Remove ${name}`}>Remove</button>
+      <ConfirmDialog open={dialog} title={`Remove ${name}?`} body="They are logged out at once and cannot log in again. The watches they added stay.">
+        <form action={deleteStaff} onSubmit={() => dialog.current?.close()}><input type="hidden" name="id" value={id} /><button className="btn-danger">Remove</button></form>
+      </ConfirmDialog>
+    </>
   );
 }

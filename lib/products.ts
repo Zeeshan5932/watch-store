@@ -56,5 +56,5 @@ export async function priceBands() {
 export const productBySlug = async (slug: string) =>
   (await query<Product>(`select ${CARD} from products where slug = $1 and active`, [slug]))[0];
 export const relatedProducts = (p: Product) =>
-  query<Product>(`select ${CARD} from products where active and id <> $1 order by (category = $2) desc, created_at desc limit 5`, [p.id, p.category]);
+  query<Product>(`select ${CARD} from products where active and id <> $1 order by (category = $2) desc, created_at desc limit 4`, [p.id, p.category]);
 export const getSettings = async () => (await query<Settings>("select * from settings where id = 1"))[0];

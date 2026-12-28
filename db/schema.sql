@@ -105,3 +105,18 @@ alter table products add column if not exists featured boolean not null default 
 
 -- Which colour a photo shows: {"/uploads/x.webp": "Silver"}. A photo that is not listed fits every colour.
 alter table products add column if not exists photo_colors jsonb not null default '{}';
+
+-- Colleagues with their own login. The owner's login stays in the environment variables.
+create table if not exists staff (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null unique,
+  password_hash text not null,
+  can_edit boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table staff enable row level security;
+-- Names are copied, so they stay after a colleague is removed.
+alter table products add column if not exists added_by text not null default '';
+alter table products add column if not exists changed_by text not null default '';
+alter table products add column if not exists changed_at timestamptz;

@@ -1,4 +1,4 @@
-# Watch Store
+# Azvora Collection
 
 ## Start on your computer
 1. Open this folder in VS Code, then open Terminal > New Terminal.
@@ -21,6 +21,7 @@ Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` there, save, and restart.
 - **Reviews:** only customers with a delivered order can write one. Hide or delete them on the Reviews page.
 - **Home page:** tick "Show it large at the top of the home page" on up to 4 watches. The second photo is used there, so make it a close one.
 - **Common questions and helper:** both use the answers in `lib/faq.ts`. The helper finds watches, answers these questions and checks an order. It follows fixed rules in English and Roman Urdu, costs nothing and never invents an answer.
+- **Staff:** give each colleague their own login on the Staff page. They see only watches, prices and stock (with Sold out and Low stock lists), and can add and change watches if you allow it. Only you, the owner, see orders, customers and settings, and only you can delete a watch. Removing a colleague logs them out at once.
 - **Settings:** delivery fee, free delivery, WhatsApp number, email, wallet accounts.
 
 ## Your data
