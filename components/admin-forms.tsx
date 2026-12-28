@@ -1,6 +1,8 @@
 "use client";
 import { startTransition as startAction, useActionState, useEffect, useRef, useState } from "react";
-import { changeStaffPassword, createStaff, deleteProducts, deleteReview, deleteStaff, login, saveProduct, saveSettings, setPaid, setStatus, type FormState } from "@/app/admin/actions";
+import { changeStaffPassword, createStaff, deleteProducts, deleteReview, deleteStaff, login, saveProduct, saveSettings, setPaid, setPhoto, setStatus, type FormState } from "@/app/admin/actions";
+import { type Mark } from "@/lib/wrist";
+import { WristMark } from "./wrist-mark";
 import { CATEGORIES, COLORS, MAX_IMAGES, PAY_LABEL, WALLETS, type OrderStatus, type Product, type Settings } from "@/lib/shared";
 
 const Msg = ({ s }: { s: FormState }) => <div aria-live="polite">{s.error && <p className="notice">{s.error}</p>}{s.ok && <p className="text-ok">{s.ok}</p>}</div>;
@@ -75,6 +77,10 @@ export function PaidButton({ id }: { id: string }) {
   const [s, run, busy] = useActionState(setPaid, {} as FormState);
   return <form action={run} className="mt-4 space-y-3"><input type="hidden" name="id" value={id} /><button className="btn-navy" disabled={busy}>Payment received</button><Msg s={s} /></form>;
 }
+export function PhotoSent({ id, sent }: { id: string; sent: boolean }) {
+  const [s, run, busy] = useActionState(setPhoto, {} as FormState);
+  return <form action={run} className="space-y-3"><input type="hidden" name="id" value={id} /><input type="hidden" name="sent" value={String(!sent)} /><button className={sent ? "min-h-11 underline underline-offset-4" : "btn-navy"} disabled={busy}>{sent ? "Undo" : "I sent the photo"}</button><Msg s={s} /></form>;
+}
 
 /** Phone photos are 5 to 10 MB. Shrink them in the browser so uploads and the shop stay fast. */
 async function shrink(file: File): Promise<Blob> {
@@ -89,7 +95,7 @@ async function shrink(file: File): Promise<Blob> {
   return blob;
 }
 
-function Photos({ initial, colors, onBusy }: { initial: string[]; colors: Record<string, string>; onBusy: (b: boolean) => void }) {
+function Photos({ initial, colors, marks, onBusy }: { initial: string[]; colors: Record<string, string>; marks: Record<string, Mark>; onBusy: (b: boolean) => void }) {
   const [urls, setUrls] = useState(initial);
   const [note, setNote] = useState("");
   const [working, setWorking] = useState(false);
@@ -124,6 +130,7 @@ function Photos({ initial, colors, onBusy }: { initial: string[]; colors: Record
               {i ? <button type="button" className="min-h-11 underline underline-offset-4" onClick={() => first(u)}>Make main</button> : <span className="font-medium">Main photo</span>}
               <button type="button" className="min-h-11 text-danger underline underline-offset-4" onClick={() => setUrls(urls.filter((x) => x !== u))} aria-label={`Remove photo ${i + 1}`}>Remove</button>
             </div>
+            <WristMark src={u} initial={marks[u]} n={i + 1} />
           </div>
         ))}
         <label className="grid min-h-40 cursor-pointer place-items-center border-2 border-dashed border-[#8b94a7] p-4 text-center focus-within:outline-2 focus-within:outline-gold hover:border-navy hover:bg-mist">
@@ -131,13 +138,13 @@ function Photos({ initial, colors, onBusy }: { initial: string[]; colors: Record
           <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={working} onChange={(e) => { add([...(e.target.files ?? [])]); e.target.value = ""; }} />
         </label>
       </div>
-      <p className="mt-2 text-sm text-navy-soft">Tall photos (4:5) fit best. The second photo appears when a customer points at the watch. If you choose the colour of a photo, it appears when the customer clicks that colour.</p>
+      <p className="mt-2 text-sm text-navy-soft">Tall photos (4:5) fit best. The second photo appears when a customer points at the watch. If you choose the colour of a photo, it appears when the customer clicks that colour. Use &quot;Set for wrist&quot; on one straight photo per colour, so customers see the real watch on their wrist.</p>
       {note && <p className="notice mt-3" role="alert">{note}</p>}
     </fieldset>
   );
 }
 
-export function ProductForm({ p }: { p?: Product }) {
+export function ProductForm({ p, marks }: { p?: Product; marks: Record<string, Mark> }) {
   const [s, run, busy] = useActionState(saveProduct, {} as FormState);
   const [up, setUp] = useState(false);
   const t = (name: keyof Product, label: string, placeholder?: string) => (
@@ -166,7 +173,7 @@ export function ProductForm({ p }: { p?: Product }) {
         <p className="text-sm text-navy-soft">Write the case size with mm, for example 40 mm. The shop uses it to show the watch on the customer&apos;s wrist.</p>
       </div>
       <div className="space-y-6">
-        <Photos initial={p?.images ?? []} colors={p?.photo_colors ?? {}} onBusy={setUp} />
+        <Photos initial={p?.images ?? []} colors={p?.photo_colors ?? {}} marks={marks} onBusy={setUp} />
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="active" defaultChecked={p?.active ?? true} className="size-5 accent-navy" />Show this watch in the shop</label>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="size-5 accent-navy" />Show it large at the top of the home page</label>
         <p className="text-sm text-navy-soft">The home page shows up to 4 large watches. It uses the second photo when there is one, so make that a close one.</p>
@@ -202,6 +209,7 @@ export function SettingsForm({ s: v }: { s: Settings }) {
       <label className="block"><span className="label">Free delivery on orders over (Rs)</span><input className="field" name="free_delivery_over" inputMode="numeric" defaultValue={v.free_delivery_over} required /><span className="mt-1.5 block text-sm text-navy-soft">Use 0 to always charge delivery.</span></label>
       <label className="block"><span className="label">WhatsApp number</span><input className="field" name="whatsapp" type="tel" defaultValue={v.whatsapp} placeholder="0300 1234567" /><span className="mt-1.5 block text-sm text-navy-soft">The WhatsApp buttons appear in the shop when this is filled in.</span></label>
       <label className="block"><span className="label">Contact email</span><input className="field" name="email" type="email" defaultValue={v.email} /></label>
+      <div><label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="photo_promise" defaultChecked={v.photo_promise} className="size-5 accent-navy" />Promise a photo before sending</label><p className="text-sm text-navy-soft">The shop tells customers they get a WhatsApp photo of their own watch before you send it. Turn it off if you cannot do this for every order.</p></div>
       <h2 className="pt-6 text-xl">Easypaisa and JazzCash</h2>
       <p className="text-navy-soft">Customers send the money to your account and give you the transaction ID. Leave a number empty to turn that method off.</p>
       {WALLETS.map((w) => (

@@ -17,7 +17,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
     <div className="mx-auto max-w-xl px-5 pt-32 pb-24">
       <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden><circle cx="32" cy="32" r="30" fill="#101827" /><path className="draw" d="M20 33l8.5 8.5L45 25" stroke="#e3c894" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
       <h1 className="mt-6 text-4xl">Thank you, {r.order.name.split(" ")[0]}</h1>
-      <p className="mt-3 text-lg text-navy-soft">We have your order. We will call {r.order.phone} to confirm it before sending.</p>
+      <p className="mt-3 text-lg text-navy-soft">We have your order. We will call {r.order.phone} to confirm it before sending.{s.photo_promise && " Then you get a photo of your own watch on WhatsApp."}</p>
       {pay && s[`${pay}_number`] && <PaymentBox token={o.token} wallet={PAY_LABEL[pay]} name={s[`${pay}_name`]} number={s[`${pay}_number`]} total={o.total} sent={o.payment_ref} />}
       <p className="mt-8">Order number</p>
       <p className="font-display text-3xl select-all">{r.order.order_no}</p>

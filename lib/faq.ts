@@ -50,6 +50,12 @@ export function faqs(s: Settings): Faq[] {
       ur: "Ji, bhejne se pehle tak. Confirm ki call par bata dein, ya order number ke saath rabta karein.",
       words: ["cancel", "change", "edit", "cancle", "badalna", "tabdeel"],
     },
+    ...(s.photo_promise ? [{
+      q: "Do I get a photo of my watch before you send it?",
+      a: "Yes. When your order is confirmed, we send a photo of your own watch on WhatsApp, to the mobile number on your order. If anything is not right, tell us before it leaves.",
+      ur: "Ji. Order confirm hone ke baad hum aap ki apni watch ki photo WhatsApp par bhejte hain, usi number par jo order mein likha hai. Kuch theek na lage to bhejne se pehle bata dein.",
+      words: ["photo", "photos", "picture", "pictures", "pic", "pics", "tasveer", "tasweer"],
+    }] : []),
     {
       q: "What if something is wrong with my watch?",
       a: "Contact us with your order number and we will tell you how to return it.",

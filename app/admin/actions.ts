@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isOwnerEmail, requireAdmin, requireEditor, signIn, signOut } from "@/lib/auth";
 import { query, tx } from "@/lib/db";
-import { changeStatus, markPaid, UserError } from "@/lib/orders";
+import { changeStatus, markPaid, markPhoto, UserError } from "@/lib/orders";
 import { allow, clientIp } from "@/lib/rate-limit";
 import { COLORS, isCategory, isUuid, MAX_IMAGES, normalizePhone, type OrderStatus } from "@/lib/shared";
+import { readMark } from "@/lib/wrist";
 import { addStaff, removeStaff, setStaffEdit, setStaffPassword } from "@/lib/staff";
 import { isOwnImage, removeUnusedImages } from "@/lib/storage";
 
@@ -34,11 +35,13 @@ export async function saveProduct(_: FormState, f: FormData): Promise<FormState>
   const picked = COLORS.map((c) => c.name).filter((c) => f.getAll("colors").includes(c));
   const tags = f.getAll("photo_color").map(String), photoColors: Record<string, string> = {};
   for (const [i, url] of f.getAll("images").map(String).entries()) if (tags[i]) photoColors[url] = tags[i];
+  const spots = f.getAll("wrist_mark").map(String), marks: Record<string, unknown> = {};
+  for (const [i, url] of f.getAll("images").map(String).entries()) { const m = spots[i] && readMark(spots[i]); if (m) marks[url] = m; }
   const stray = Object.values(photoColors).find((c) => !picked.includes(c));
   if (stray) return { error: `A photo shows ${stray.slice(0, 20)}, but that colour is not ticked. Tick it under Colours, or change the photo to "Any colour".` };
   const values = [name, category, text(f, "brand", 60), text(f, "movement", 60), text(f, "strap", 60), text(f, "dial_size", 40),
     text(f, "water_resistance", 40), text(f, "warranty", 60), text(f, "description", 4000), price, stock, images, f.get("active") === "on",
-    picked, f.get("featured") === "on", JSON.stringify(photoColors), user.name];
+    picked, f.get("featured") === "on", JSON.stringify(photoColors), user.name, JSON.stringify(marks)];
 
   if (id) {
     if (!isUuid(id)) return { error: "Watch not found." };
@@ -52,7 +55,7 @@ export async function saveProduct(_: FormState, f: FormData): Promise<FormState>
       // The first colour is chosen for the customer, so keep the order the watch already had.
       values[13] = [...old.colors.filter((c) => picked.includes(c)), ...picked.filter((c) => !old.colors.includes(c))];
       await q(`update products set name=$2, category=$3, brand=$4, movement=$5, strap=$6, dial_size=$7, water_resistance=$8,
-        warranty=$9, description=$10, price=$11, stock=$12, images=$13, active=$14, colors=$15, featured=$16, photo_colors=$17::jsonb, changed_by=$18, changed_at=now() where id=$1`, [id, ...values]);
+        warranty=$9, description=$10, price=$11, stock=$12, images=$13, active=$14, colors=$15, featured=$16, photo_colors=$17::jsonb, changed_by=$18, changed_at=now(), wrist_marks=$19::jsonb where id=$1`, [id, ...values]);
       return { old: old.images };
     });
     if ("error" in result) return { error: result.error };
@@ -64,8 +67,8 @@ export async function saveProduct(_: FormState, f: FormData): Promise<FormState>
       const taken = new Set((await q<{ slug: string }>("select slug from products where slug = $1 or slug like $1 || '-%'", [base])).map((r) => r.slug));
       let slug = base;
       for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
-      await q(`insert into products (slug,name,category,brand,movement,strap,dial_size,water_resistance,warranty,description,price,stock,images,active,colors,featured,photo_colors,added_by)
-        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18)`, [slug, ...values]);
+      await q(`insert into products (slug,name,category,brand,movement,strap,dial_size,water_resistance,warranty,description,price,stock,images,active,colors,featured,photo_colors,added_by,wrist_marks)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18,$19::jsonb)`, [slug, ...values]);
     });
   }
   redirect(`/admin/products?done=${id ? "saved" : "added"}`);
@@ -103,6 +106,13 @@ export async function setPaid(_: FormState, f: FormData): Promise<FormState> {
   revalidatePath(`/admin/orders/${id}`);
   return {};
 }
+export async function setPhoto(_: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = String(f.get("id"));
+  try { await markPhoto(id, f.get("sent") === "true"); } catch (e) { if (e instanceof UserError) return { error: e.message }; throw e; }
+  revalidatePath(`/admin/orders/${id}`);
+  return {};
+}
 export async function toggleReview(f: FormData) {
   await requireAdmin();
   await query("update reviews set visible = $2 where id = any($1::uuid[])", [ids(f), f.get("visible") === "true"]);
@@ -125,8 +135,8 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
   const easypaisa = easy ? normalizePhone(easy) : "", jazzcash = jazz ? normalizePhone(jazz) : "";
   if (easypaisa === null || jazzcash === null) return { error: "Enter the wallet account as a mobile number, like 0300 1234567." };
   await query(`update settings set delivery_fee=$1, free_delivery_over=$2, whatsapp=$3, email=$4,
-    easypaisa_name=$5, easypaisa_number=$6, jazzcash_name=$7, jazzcash_number=$8 where id=1`,
-    [fee, free, whatsapp, email, text(f, "easypaisa_name", 80), easypaisa, text(f, "jazzcash_name", 80), jazzcash]);
+    easypaisa_name=$5, easypaisa_number=$6, jazzcash_name=$7, jazzcash_number=$8, photo_promise=$9 where id=1`,
+    [fee, free, whatsapp, email, text(f, "easypaisa_name", 80), easypaisa, text(f, "jazzcash_name", 80), jazzcash, f.get("photo_promise") === "on"]);
   revalidatePath("/admin/settings");
   return { ok: "Saved. The shop shows it now." };
 }

@@ -129,6 +129,12 @@ export async function markPaid(id: string): Promise<void> {
   const done = await query("update orders set paid = true where id = $1 and payment_method <> 'cod' and not paid and status not in ('cancelled','returned') returning id", [id]);
   if (!done.length) throw new UserError("This payment cannot be marked now. Reload the page.");
 }
+/** The owner sent the customer a photo of the watch, or takes that note back. */
+export async function markPhoto(id: string, sent: boolean): Promise<void> {
+  if (!isUuid(id)) throw new UserError("Order not found.");
+  const done = await query("update orders set photo_sent_at = case when $2 then coalesce(photo_sent_at, now()) end where id = $1 and status = 'confirmed' returning id", [id, sent]);
+  if (!done.length) throw new UserError("Only a confirmed order can get a photo note. Reload the page.");
+}
 
 const withItems = async (order?: Order) => order && {
   order,

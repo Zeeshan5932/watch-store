@@ -31,3 +31,27 @@ export function look(strapText: string, color: string) {
     ? { metal, strap: colorHex(named && !METALS.includes(named) ? named : "Black"), case: colorHex(color) }
     : { metal, strap: colorHex(color || named || "Brown"), case: colorHex("Silver") };
 }
+
+/**
+ * Where the watch is in a photo, so the real watch can be laid on the wrist.
+ * x, y: middle of the dial, measured in photo widths. r: half the case, in photo widths. turn: degrees until 12 is on top.
+ * tall: stretch for a photo taken from the side. band: half the strap width compared to the case, 0 when the strap is drawn.
+ * round: a smart watch with a round case. Other smart watches are cut out as a rounded square.
+ */
+export type Mark = { x: number; y: number; r: number; turn: number; tall: number; band: number; round?: true };
+export const MARK_LIMITS: Record<Exclude<keyof Mark, "round">, [number, number]> = { x: [0, 1], y: [0, 4], r: [0.03, 1], turn: [-180, 180], tall: [0.7, 1.8], band: [0, 0.9] };
+export const FIRST_MARK: Mark = { x: 0.5, y: 0.6, r: 0.2, turn: 0, tall: 1, band: 0.5 };
+/** Reads a mark sent by the admin form. Null when something is missing or out of range. */
+export function readMark(json: string): Mark | null {
+  try {
+    const v = JSON.parse(json), keys = Object.keys(MARK_LIMITS) as (keyof typeof MARK_LIMITS)[];
+    const fine = keys.every((k) => typeof v[k] === "number" && v[k] >= MARK_LIMITS[k][0] && v[k] <= MARK_LIMITS[k][1]);
+    return fine ? ({ ...Object.fromEntries(keys.map((k) => [k, Math.round(v[k] * 10000) / 10000])), ...(v.round === true && { round: true }) } as Mark) : null;
+  } catch { return null; }
+}
+/** Moves the photo under the fixed outline. dx and dy are in half cases. */
+export function moveMark(m: Mark, dx: number, dy: number): Mark {
+  const a = (m.turn * Math.PI) / 180, down = dy / m.tall;
+  const keep = (k: "x" | "y", v: number) => Math.min(MARK_LIMITS[k][1], Math.max(MARK_LIMITS[k][0], v));
+  return { ...m, x: keep("x", m.x - m.r * (Math.cos(a) * dx + Math.sin(a) * down)), y: keep("y", m.y - m.r * (Math.cos(a) * down - Math.sin(a) * dx)) };
+}

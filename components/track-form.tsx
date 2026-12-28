@@ -21,6 +21,7 @@ export function TrackForm() {
             <h2 className="text-2xl">{s.found.order.order_no}</h2>
             <p className="mb-8 text-navy-soft">Ordered {formatDate(s.found.order.created_at)}</p>
             <Progress status={s.found.order.status} />
+            {s.found.order.photo_sent_at && <p className="mt-8 text-center">We sent a photo of your watch on WhatsApp, {formatDate(s.found.order.photo_sent_at)}.</p>}
             <div className="mt-10 bg-mist p-6"><Items order={s.found.order} items={s.found.items} /></div>
             {s.found.payLink && <Link href={s.found.payLink} className="btn-navy mt-5">Payment details</Link>}
           </div>

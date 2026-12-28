@@ -51,7 +51,7 @@ if (process.argv.includes("--from-local")) {
   await db.query("begin");
   for (const p of products) {
     const tags = Object.fromEntries(Object.entries(p.photo_colors).map(([u, c]) => [now(u), c]));
-    await insert("products", { ...p, images: p.images.map(now), photo_colors: JSON.stringify(tags) });
+    await insert("products", { ...p, images: p.images.map(now), photo_colors: JSON.stringify(tags), wrist_marks: JSON.stringify(Object.fromEntries(Object.entries(p.wrist_marks ?? {}).map(([u, m]) => [now(u), m]))) });
   }
   const set = Object.keys(settings).filter((c) => c !== "id").map((c) => `${c}=excluded.${c}`).join(",");
   await insert("settings", settings, `on conflict (id) do update set ${set}`);

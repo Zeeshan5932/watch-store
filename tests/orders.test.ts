@@ -4,7 +4,7 @@ import { test } from "node:test";
 process.env.LOCAL_DB_DIR = "memory://";
 delete process.env.DATABASE_URL;
 const { query } = await import("../lib/db.ts");
-const { placeOrder, changeStatus, trackOrder, orderById } = await import("../lib/orders.ts");
+const { placeOrder, changeStatus, markPhoto, trackOrder, orderById } = await import("../lib/orders.ts");
 const { findProducts } = await import("../lib/products.ts");
 const { normalizePhone } = await import("../lib/shared.ts");
 
@@ -141,4 +141,21 @@ test("each colour shows its own photos", async () => {
   assert.deepEqual(photosFor(q, "Black"), ["b", "a", "c"]);
   assert.deepEqual(photosFor(q, "Gold"), ["a", "c"]);
   assert.deepEqual(photosFor({ images: ["a"], photo_colors: { a: "Black" } }, "Gold"), ["a"]);
+});
+test("the photo note works only on a confirmed order, and can be taken back", async () => {
+  const p = await product("aurum-42"), id = await idOf((await order([{ id: p.id, qty: 1 }], p.price + 250)).order_no);
+  const sent = async () => (await orderById(id))!.order.photo_sent_at;
+  await assert.rejects(markPhoto(id, true), /confirmed/);
+  await changeStatus(id, "confirmed");
+  await markPhoto(id, true);
+  const first = await sent();
+  assert.ok(first);
+  await markPhoto(id, true);
+  assert.deepEqual(await sent(), first);
+  await markPhoto(id, false);
+  assert.equal(await sent(), null);
+  await markPhoto(id, true);
+  await changeStatus(id, "shipped");
+  await assert.rejects(markPhoto(id, false), /confirmed/);
+  assert.ok(await sent());
 });

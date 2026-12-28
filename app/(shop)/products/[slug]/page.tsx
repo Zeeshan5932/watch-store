@@ -12,6 +12,7 @@ import { Wrist } from "@/components/wrist";
 import { productReviews } from "@/lib/reviews";
 import { payWays } from "@/lib/faq";
 import { caseSize } from "@/lib/wrist";
+import { marksOf } from "@/lib/wrist-samples";
 import { getSettings, productBySlug, relatedProducts } from "@/lib/products";
 import { categoryLabel, formatDate, LOW_STOCK, money, whatsappLink } from "@/lib/shared";
 
@@ -37,22 +38,23 @@ export default async function ProductPage(props: Props) {
         <Gallery p={{ images: p.images, photo_colors: p.photo_colors, name: p.name, slug: p.slug }} />
         <div className="px-5 pt-8 sm:px-8 lg:sticky lg:top-18 lg:self-start lg:px-16 lg:py-14 xl:px-20">
           <nav aria-label="You are here" className="mb-5 text-navy-soft"><Link className="underline-offset-4 hover:underline" href="/products">Watches</Link> / <Link className="underline-offset-4 hover:underline" href={`/products?category=${p.category}`}>{categoryLabel(p.category)}</Link></nav>
-          <h1 className="text-5xl leading-[1.02] xl:text-7xl">{p.name}</h1>
+          <h1 className="text-5xl leading-[1.02] xl:text-6xl 2xl:text-7xl">{p.name}</h1>
           {p.reviews ? <a href="#reviews" className="mt-3 inline-flex min-h-11 items-center underline-offset-4 hover:underline"><Stars value={p.rating ?? 0} /><span className="ml-2 text-navy-soft">{p.reviews} review{p.reviews === 1 ? "" : "s"}</span></a> : null}
           <p className="mt-4 text-2xl tabular-nums">{money(p.price)}</p>
           <p className={`mt-2 ${p.stock === 0 ? "text-danger" : p.stock <= LOW_STOCK ? "text-gold-ink" : "text-ok"}`}>{p.stock === 0 ? "Sold out" : p.stock <= LOW_STOCK ? `Only ${p.stock} left` : "In stock"}</p>
           <div className="mt-6"><BuyBox id={p.id} name={p.name} price={p.price} stock={p.stock} colors={p.colors} noPhoto={noPhoto} /></div>
           {p.description && <p className="mt-8 max-w-prose text-lg leading-relaxed whitespace-pre-line">{p.description}</p>}
+          {s.photo_promise && <p className="mt-6 flex gap-4 border-y border-line py-5"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden className="mt-0.5 shrink-0 text-gold"><path d="M3 8.5h5.5L10.5 5.5h7l2 3H25v14H3Z" /><circle cx="14" cy="15" r="4.5" /></svg><span><span className="font-semibold">See your own watch first</span><span className="block text-navy-soft">Before we send it, you get a photo of it on WhatsApp.</span></span></p>}
           <p className="mt-6 text-navy-soft">Pay by {payWays(s)}. {s.delivery_fee ? `Delivery ${money(s.delivery_fee)}${s.free_delivery_over ? `, free over ${money(s.free_delivery_over)}` : ""}.` : "Free delivery."} <Link className="link text-navy" href="/faq">Common questions</Link></p>
           {s.whatsapp && <a className="btn-line mt-5" href={whatsappLink(s.whatsapp, `Hello, I have a question about ${p.name}.`)} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>}
           {specs.length > 0 && (
             <dl className="mt-8 border-t border-line">
-              {specs.map(([k, v]) => <div key={k} className="grid grid-cols-[9.5rem_1fr] border-b border-line py-3"><dt className="text-navy-soft">{k}</dt><dd>{v}{k === "Case size" && caseSize(v) && <a href="#wrist" className="link ml-4 inline-block">See it on your wrist</a>}</dd></div>)}
+              {specs.map(([k, v]) => <div key={k} className="grid grid-cols-[9.5rem_1fr] border-b border-line py-3"><dt className="text-navy-soft">{k}</dt><dd>{v}{k === "Case size" && caseSize(v) && <a href="#wrist" className="link block w-fit sm:ml-4 sm:inline-block">See it on your wrist</a>}</dd></div>)}
             </dl>
           )}
         </div>
       </div>
-      <Wrist name={p.name} category={p.category} dialSize={p.dial_size} strap={p.strap} />
+      <Wrist p={{ name: p.name, category: p.category, dial_size: p.dial_size, strap: p.strap, images: p.images, photo_colors: p.photo_colors }} marks={marksOf(p)} />
       </ColourProvider>
       <section id="reviews" className="grid gap-10 px-5 pt-20 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-20 lg:px-12 lg:pt-28">
         <div>

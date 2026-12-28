@@ -1,3 +1,4 @@
+import type { Mark } from "./wrist.ts";
 // Safe to use in both server and browser code.
 export const STORE_NAME = "Azvora Collection";
 export const LOW_STOCK = 3;
@@ -35,7 +36,7 @@ export const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = {
 export type Product = {
   id: string; slug: string; name: string; category: Category; brand: string; movement: string;
   strap: string; dial_size: string; water_resistance: string; warranty: string; description: string;
-  price: number; stock: number; images: string[]; colors: string[]; photo_colors: Record<string, string>; added_by: string; changed_by: string; changed_at: string | null; active: boolean; featured: boolean; created_at: Date;
+  price: number; stock: number; images: string[]; colors: string[]; photo_colors: Record<string, string>; wrist_marks: Record<string, Mark>; added_by: string; changed_by: string; changed_at: string | null; active: boolean; featured: boolean; created_at: Date;
   /** Only filled in for shop lists and the watch page. */
   rating?: number | null; reviews?: number;
 };
@@ -60,11 +61,11 @@ export const isWallet = (m: unknown): m is Wallet => WALLETS.includes(m as Walle
 /** Cash always works. A wallet is offered once its account number is saved in admin settings. */
 export const payMethods = (s: Settings): PayMethod[] => ["cod", ...WALLETS.filter((w) => s[`${w}_number`])];
 
-export type Settings = { delivery_fee: number; free_delivery_over: number; whatsapp: string; email: string } & Record<`${Wallet}_${"name" | "number"}`, string>;
+export type Settings = { delivery_fee: number; free_delivery_over: number; whatsapp: string; email: string; /** Send a WhatsApp photo of the watch before shipping. */ photo_promise: boolean } & Record<`${Wallet}_${"name" | "number"}`, string>;
 export type Order = {
   id: string; order_no: string; token: string; name: string; phone: string; address: string; city: string;
   subtotal: number; delivery_fee: number; total: number; status: OrderStatus; stock_restored: boolean; created_at: Date;
-  payment_method: PayMethod; payment_ref: string; paid: boolean;
+  payment_method: PayMethod; payment_ref: string; paid: boolean; photo_sent_at: Date | null;
 };
 export type OrderItem = { id: string; product_id: string | null; product_name: string; color: string; quantity: number; price: number; slug?: string | null };
 export type Review = { id: string; name: string; rating: number; body: string; visible: boolean; created_at: Date };

@@ -120,3 +120,10 @@ alter table staff enable row level security;
 alter table products add column if not exists added_by text not null default '';
 alter table products add column if not exists changed_by text not null default '';
 alter table products add column if not exists changed_at timestamptz;
+
+-- The shop promises a WhatsApp photo of the customer's own watch before it is sent.
+alter table settings add column if not exists photo_promise boolean not null default true;
+alter table orders add column if not exists photo_sent_at timestamptz;
+
+-- Where the watch is in a photo, for "See it on your wrist": {"/uploads/x.webp": {x, y, r, turn, tall, band}}. See lib/wrist.ts.
+alter table products add column if not exists wrist_marks jsonb not null default '{}';

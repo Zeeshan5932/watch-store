@@ -70,7 +70,7 @@ export default async function Home() {
           <div className={`${side} py-16 lg:px-20 lg:py-28`}>
             <h2 className={h2}>Three steps to your wrist</h2>
             <ol className="mt-10 space-y-8">
-              {[["Order in a minute", "Your name, mobile number and address are enough. No account."], ["We call you", "We confirm the watch, the colour and the address. Nothing is sent before that."],
+              {[["Order in a minute", "Your name, mobile number and address are enough. No account."], ["We call you", `We confirm the watch, the colour and the address.${s.photo_promise ? " Then we send a photo of your own watch on WhatsApp before it leaves." : " Nothing is sent before that."}`],
                 ["Receive and pay", `Pay the rider in cash${wallets(s).length ? `, or pay earlier with ${wallets(s).join(" or ")}` : ""}. ${deliveryText(s)}`]].map(([t, d], n) => (
                 <li key={t} className="flex gap-6"><span className="w-10 shrink-0 font-display text-5xl leading-none text-gold-light">{n + 1}</span><div><h3 className="font-sans text-xl font-semibold">{t}</h3><p className="mt-1 text-lg text-white/80">{d}</p></div></li>))}
             </ol>
