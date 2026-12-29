@@ -15,6 +15,9 @@ Online watch shop for Pakistan (cash on delivery) with a private admin panel. Ne
 - `lib/orders.ts` placing orders, stock and status changes. `lib/storage.ts` watch photos. `lib/reviews.ts` reviews (delivered orders only). `lib/faq.ts` FAQ answers, also used by the chat helper in `lib/helper.ts` (fixed rules, no AI service). `lib/shared.ts` types, categories, store name.
 - `db/schema.sql` tables, `db/samples.json` sample watches (added only when a local database is first created). `npm run samples` adds missing ones later, `npm run samples:replace` swaps the old drawn ones
 - `lib/wrist.ts` size advice and `components/wrist.tsx` view for "See it on your wrist". `products.wrist_marks` says where the watch is in a photo (admin: "Set for wrist"), sample photos are in `lib/wrist-samples.ts`, and an unmarked watch is drawn. The wrists and people are photos in `public/photos` (`wrist-*`, `wear-*`), their positions are in `SCENES`; women's watches use the woman, all others the man. It reads the size from `dial_size` ("42 mm") and hides itself without one.
+- `lib/lists.ts` saved watches (`/saved`, with a compare table) and recently seen ones. Only ids are kept in the browser, `/api/watches` gives the rest.
+- `components/watch-3d.tsx` the "3D" button in the photos of a watch, drawn by `lib/watch-gl.ts` (WebGL) from a marked photo (`wrist_marks`). The wrist view uses the same drawing. There the watch keeps its size and the wrist photo grows or shrinks.
+- `components/running-dial.tsx` the two running clocks on the home page (time in Pakistan)
 - `app/globals.css` colours, buttons and all animations
 - `public/photos` home and shop banners (one wide photo per category), `public/samples` sample watch photos (4:5)
 
@@ -26,5 +29,5 @@ Online watch shop for Pakistan (cash on delivery) with a private admin panel. Ne
 - `products.photo_colors` says which colour each photo shows. Always pick photos with `photosFor()`.
 - Easypaisa and JazzCash are manual transfers: only the owner marks an order paid, never the customer.
 - Prices are whole rupees. Times are shown in Asia/Karachi.
-- Animations are CSS only and must respect `prefers-reduced-motion`. Keep checkout and admin plain.
+- Animations are CSS only (the 3D watch is the one exception, and it only moves when touched) and must respect `prefers-reduced-motion`. Keep checkout and admin plain.
 - `data/`, `.env.local` and `.env.live` hold real data and secrets. Never commit or delete them without asking.

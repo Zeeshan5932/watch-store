@@ -4,6 +4,7 @@ import { FaqList } from "@/components/faq-list";
 import { OpenHelper } from "@/components/helper";
 import { Hero } from "@/components/hero";
 import { ProductGrid } from "@/components/product-card";
+import { RunningDial } from "@/components/running-dial";
 import { Stars } from "@/components/stars";
 import { deliveryText, faqs, payWays, wallets } from "@/lib/faq";
 import { categoryCounts, featuredProducts, getSettings, newestProducts, priceBands } from "@/lib/products";
@@ -42,14 +43,14 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="relative mt-24 overflow-hidden bg-[#020206] text-white lg:mt-40">
+      <section className="relative mt-24 overflow-clip bg-[#020206] text-white lg:mt-40">
         <div className="relative aspect-[4/3] max-lg:mask-b-from-60% lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[68%] lg:mask-l-from-60%"><Image src="/photos/movement.webp" alt="The gears inside a mechanical watch" fill quality={88} sizes="(min-width: 1024px) 68vw, 100vw" className="drift object-cover" /></div>
         <div className={`relative pb-20 lg:py-44 ${side}`}>
           <div className="max-w-lg">
             <h2 className={h2}>Automatic or quartz?</h2>
             <dl className="mt-10 space-y-7 text-lg">
-              <div><dt className="font-semibold">Automatic</dt><dd className="mt-1 text-white/80">Gears and a spring. It winds itself as your wrist moves, so it never needs a battery.</dd><dd><Link href="/products?q=automatic" className="link inline-flex min-h-11 items-center">See automatic watches</Link></dd></div>
-              <div><dt className="font-semibold">Quartz</dt><dd className="mt-1 text-white/80">A small battery keeps the time. Very exact, light, and ready whenever you pick it up.</dd><dd><Link href="/products?q=quartz" className="link inline-flex min-h-11 items-center">See quartz watches</Link></dd></div>
+              <div className="relative pl-32 sm:pl-38"><dt className="font-semibold"><span className="absolute top-1 left-0"><RunningDial kind="automatic" /></span>Automatic</dt><dd className="mt-1 text-white/80">Gears and a spring. It winds itself as your wrist moves, so it never needs a battery. The second hand glides.</dd><dd><Link href="/products?q=automatic" className="link inline-flex min-h-11 items-center">See automatic watches</Link></dd></div>
+              <div className="relative pl-32 sm:pl-38"><dt className="font-semibold"><span className="absolute top-1 left-0"><RunningDial kind="quartz" /></span>Quartz</dt><dd className="mt-1 text-white/80">A small battery keeps the time. Very exact, light, and ready whenever you pick it up. The second hand ticks.</dd><dd><Link href="/products?q=quartz" className="link inline-flex min-h-11 items-center">See quartz watches</Link></dd></div>
             </dl>
           </div>
         </div>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, ViewTransition } from "react";
 import { buyLink, watchLink } from "@/lib/cart";
 import { categoryLabel, LOW_STOCK, money, photosFor, type Product } from "@/lib/shared";
+import { SaveButton } from "./save-button";
 import { Stars } from "./stars";
 import { Swatches } from "./swatches";
 import { WatchImage } from "./watch-image";
@@ -12,7 +13,7 @@ export function ProductCard({ p, priority, first }: { p: Product; priority?: boo
   const photos = photosFor(p, color);
   const sizes = "(min-width: 1024px) 25vw, 50vw";
   return (
-    <article className="rise flex flex-col">
+    <article className="rise relative flex flex-col">
       <Link href={watchLink(p.slug, color === p.colors[0] ? "" : color)} className="group block">
         <ViewTransition name={`watch-${p.slug}`}>
           <div className="relative aspect-[4/5] overflow-hidden bg-mist">
@@ -22,6 +23,7 @@ export function ProductCard({ p, priority, first }: { p: Product; priority?: boo
                 <WatchImage src={photos[1]} alt="" sizes={sizes} className="scale-110 transition-transform duration-[1600ms] ease-out-soft group-hover:scale-100" />
               </span>
             )}
+            <span aria-hidden className="glint glint-hover" />
             {p.stock <= LOW_STOCK && <span className={`absolute top-3 left-3 bg-white px-2.5 py-1 text-sm font-medium`}>{p.stock ? `Only ${p.stock} left` : "Sold out"}</span>}
           </div>
         </ViewTransition>
@@ -31,6 +33,7 @@ export function ProductCard({ p, priority, first }: { p: Product; priority?: boo
           {p.reviews ? <p className="mt-1"><Stars value={p.rating ?? 0} count={p.reviews} /></p> : null}
         </div>
       </Link>
+      <SaveButton id={p.id} name={p.name} />
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-1.5">
         {p.colors.length > 0 && <Swatches small colors={p.colors} value={color} onChange={setColor} name={p.name} />}
         {p.stock > 0 && <Link href={buyLink(p.id, 1, color)} prefetch={false} aria-label={`Buy ${p.name} now`} className="link inline-flex min-h-11 items-center font-semibold">Buy now</Link>}

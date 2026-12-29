@@ -11,8 +11,8 @@ const SORT: Record<string, string> = {
 };
 const amount = (v?: string) => (v && /^\d{1,8}$/.test(v) ? Number(v) : null);
 
-/** A watch with its average rating. */
-const CARD = `*, (select avg(rating)::float8 from reviews r where r.product_id = products.id and r.visible) as rating,
+/** A watch with its average rating. The names of staff are blanked, because these rows reach the customer's browser. */
+const CARD = `*, '' as added_by, '' as changed_by, null as changed_at, (select avg(rating)::float8 from reviews r where r.product_id = products.id and r.visible) as rating,
   (select count(*)::int from reviews r where r.product_id = products.id and r.visible) as reviews`;
 
 export async function findProducts(f: ShopFilters) {
@@ -40,7 +40,7 @@ export const newestProducts = (limit: number) =>
   query<Product>(`select ${CARD} from products where active order by created_at desc, id limit $1::int`, [limit]);
 /** The large watches on the home page: the ones ticked in admin, then the newest. */
 export const featuredProducts = (limit: number) =>
-  query<Product>(`select * from products where active and stock > 0 and cardinality(images) > 0 order by featured desc, created_at desc, id limit $1::int`, [limit]);
+  query<Product>(`select ${CARD} from products where active and stock > 0 and cardinality(images) > 0 order by featured desc, created_at desc, id limit $1::int`, [limit]);
 export const categoryCounts = async (): Promise<Record<string, number>> =>
   Object.fromEntries((await query<{ category: string; n: number }>("select category, count(*)::int as n from products where active group by category")).map((r) => [r.category, r.n]));
 
@@ -57,4 +57,6 @@ export const productBySlug = async (slug: string) =>
   (await query<Product>(`select ${CARD} from products where slug = $1 and active`, [slug]))[0];
 export const relatedProducts = (p: Product) =>
   query<Product>(`select ${CARD} from products where active and id <> $1 order by (category = $2) desc, created_at desc limit 4`, [p.id, p.category]);
+export const productsById = (ids: string[]) =>
+  query<Product>(`select ${CARD} from products where active and id = any($1::uuid[])`, [ids]);
 export const getSettings = async () => (await query<Settings>("select * from settings where id = 1"))[0];

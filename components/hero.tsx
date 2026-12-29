@@ -15,11 +15,12 @@ export function Hero({ watches, pay }: { watches: HeroWatch[]; pay: string }) {
   return (
     <section aria-label="Chosen watches" className="relative flex h-svh min-h-[640px] flex-col justify-end overflow-hidden bg-navy-deep text-white lg:min-h-[700px]">
       {watches.map((x, n) => (
-        <div key={x.id} aria-hidden={n !== i} className={`absolute inset-0 transition-opacity duration-1000 ${n === i ? "opacity-100" : "opacity-0"}`}>
+        <div key={x.id} aria-hidden={n !== i} className={`absolute inset-0 transition-[opacity,visibility] duration-1000 ${n === i ? "opacity-100" : "invisible opacity-0"}`}>
           <Image src={x.image} alt="" fill sizes="64px" className="scale-150 object-cover blur-3xl saturate-150" />
           <div className="absolute inset-0 bg-linear-to-t from-navy-deep/85 via-navy-deep/45 to-navy-deep/35 lg:bg-linear-to-r lg:from-navy-deep lg:via-navy-deep/85 lg:to-navy-deep/20" />
           <div className={`absolute inset-x-0 top-0 h-[56%] mask-b-from-60% mask-b-to-97% transition-transform duration-[1600ms] ease-out-soft lg:inset-y-0 lg:right-0 lg:left-auto lg:h-full lg:w-[60%] lg:mask-b-from-100% lg:mask-b-to-100% lg:mask-l-from-50% ${n === i ? "" : "motion-safe:scale-110"}`}>
-            <Image src={x.image} alt={x.name} fill preload={n === 0} quality={88} sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
+            <Image src={x.image} alt={x.name} fill preload={n === 0} quality={88} sizes="(min-width: 1024px) 60vw, 100vw" style={{ animationPlayState: paused ? "paused" : "running" }} className="camera object-cover" />
+            {n === i && <span aria-hidden className="glint glint-once" />}
           </div>
         </div>
       ))}

@@ -61,6 +61,22 @@
     .drift { animation: drift linear both; animation-timeline: view(); }
     @keyframes drift { from { scale: 1.16; translate: 0 -3%; } to { scale: 1.16; translate: 0 3%; } }
   }
+  /* Light passing over glass and metal. Bright parts catch it, dark parts stay dark. */
+  .glint-once::after { animation: glint 2.8s .7s cubic-bezier(.45, 0, .25, 1) both; }
+  .group:hover .glint-hover::after { animation: glint 1.5s cubic-bezier(.45, 0, .25, 1) both; }
+  @keyframes glint { from { translate: -190% 0; } to { translate: 330% 0; } }
+  /* A slow camera move over the large home photo. It stops with the pause button. */
+  .camera { animation: camera 15s ease-in-out infinite alternate; }
+  @keyframes camera { from { scale: 1.02; } to { scale: 1.1; translate: -1.2% 1%; rotate: .5deg; } }
+  .develop { animation: develop .7s ease-out both; }
+  @keyframes develop { from { opacity: 0; } }
+  .beat { animation: beat .55s var(--ease-out-soft); }
+  @keyframes beat { 0% { scale: .6; } 40% { scale: 1.35; } 65% { scale: .92; } }
+  .hand { animation: turn linear infinite; }
+  /* Eight small beats a second for an automatic watch, one jump a second for quartz. */
+  .hand-sweep { animation-timing-function: steps(480); }
+  .hand-tick { animation-timing-function: steps(60); }
+  @keyframes turn { from { rotate: 0deg; } to { rotate: 360deg; } }
   .swap { animation: arrive .8s var(--ease-out-soft) both; }
   .helper { animation: arrive .35s var(--ease-out-soft) both; }
   .hero-timer { animation: hero-timer 7s linear both; }
@@ -72,6 +88,10 @@
   .draw { stroke-dasharray: 60; animation: draw .7s .2s ease-out both; }
   @keyframes draw { from { stroke-dashoffset: 60; } }
 }
+
+
+.glint { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.glint::after { content: ""; position: absolute; inset: -30% auto -30% 0; width: 42%; rotate: 18deg; translate: -190% 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .2) 45%, rgb(255 255 255 / .08) 62%, transparent); }
 
 .faq[open] summary svg { rotate: 45deg; }
 .faq summary::-webkit-details-marker { display: none; }

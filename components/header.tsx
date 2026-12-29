@@ -3,9 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/lib/cart";
+import { saved } from "@/lib/lists";
 import { CATEGORIES } from "@/lib/shared";
 import { CartLines, CartTotals } from "./cart-view";
 import { Logo } from "./logo";
+import { Heart } from "./save-button";
 
 export const OPEN_CART = "open-cart";
 const Close = ({ onClick, label }: { onClick: () => void; label: string }) => (
@@ -17,6 +19,7 @@ const Close = ({ onClick, label }: { onClick: () => void; label: string }) => (
 export function Header() {
   const path = usePathname();
   const count = useCart().reduce((n, l) => n + l.qty, 0);
+  const kept = saved.use().length;
   const bag = useRef<HTMLDialogElement>(null), menu = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const open = () => { if (!bag.current?.open) bag.current?.showModal(); };
@@ -30,7 +33,7 @@ export function Header() {
     <>
       <header data-clear={path === "/"} className="site-header sticky top-0 z-30 -mb-18" style={{ viewTransitionName: "site-header" }}>
         <div className="grid h-18 grid-cols-[1fr_auto_1fr] lg:grid-cols-[auto_1fr_auto] lg:gap-12 items-center px-5 sm:px-8 lg:px-12">
-          <nav aria-label="Main" className="hidden justify-center gap-8 font-medium lg:order-2 lg:flex">
+          <nav aria-label="Main" className="hidden justify-center gap-6 font-medium whitespace-nowrap xl:gap-8 lg:order-2 lg:flex">
             <Link href="/" aria-current={path === "/" ? "page" : undefined} className={link}>Home</Link>
             <Link href="/products" className={link}>All watches</Link>
             {CATEGORIES.map((c) => <Link key={c.id} href={`/products?category=${c.id}`} className={link}>{c.label}</Link>)}
@@ -39,9 +42,12 @@ export function Header() {
             <svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M3 9.5h20M3 16.5h20" /></svg>
           </button>
           <Link href="/" className="py-2 lg:order-1"><Logo className="text-[1.75rem] lg:text-[2rem]" /></Link>
-          <div className="flex items-center justify-end gap-8 font-medium lg:order-3">
-            <Link href="/faq" className={`${link} hidden lg:block`}>Questions</Link>
-            <Link href="/track" className={`${link} hidden lg:block`}>Track order</Link>
+          <div className="flex items-center justify-end font-medium whitespace-nowrap lg:order-3">
+            <Link href="/faq" className={`${link} mr-8 hidden xl:block`}>Questions</Link>
+            <Link href="/track" className={`${link} mr-6 hidden lg:block`}>Track order</Link>
+            <Link href="/saved" aria-label={`Saved watches, ${kept}`} className="relative grid size-11 place-items-center max-sm:-mr-1"><Heart on={false} />
+              {kept > 0 && <span key={kept} className="bump absolute top-0.5 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-gold-light px-1 text-xs font-semibold text-navy-deep tabular-nums">{kept}</span>}
+            </Link>
             <button type="button" onClick={() => bag.current?.showModal()} aria-label={`Open cart, ${count} item${count === 1 ? "" : "s"}`} className="relative -mr-3 grid size-12 place-items-center">
               <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M5 8h14l1 12.5H4L5 8Z" /><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3" strokeLinecap="round" /></svg>
               {count > 0 && <span key={count} className="bump absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold-light px-1 text-xs font-semibold text-navy-deep tabular-nums">{count}</span>}
@@ -55,7 +61,7 @@ export function Header() {
           <div className="flex h-18 shrink-0 items-center justify-end"><Close onClick={closeMenu} label="Close menu" /></div>
           <nav aria-label="Menu" className="flex flex-1 flex-col">
             {[["/", "Home"], ["/products", "All watches"], ...CATEGORIES.map((c) => [`/products?category=${c.id}`, c.label])].map(([h, t]) => <Link key={h} href={h} onClick={closeMenu} className="border-b border-white/15 py-4 font-display text-3xl">{t}</Link>)}
-            <div className="mt-auto grid gap-1 pt-10 text-white/80">{[["/track", "Track order"], ["/faq", "Common questions"], ["/returns", "Delivery and returns"], ["/contact", "Contact"]].map(([h, t]) => <Link key={h} href={h} onClick={closeMenu} className="py-2">{t}</Link>)}</div>
+            <div className="mt-auto grid gap-1 pt-10 text-white/80">{[["/saved", "Saved watches"], ["/track", "Track order"], ["/faq", "Common questions"], ["/returns", "Delivery and returns"], ["/contact", "Contact"]].map(([h, t]) => <Link key={h} href={h} onClick={closeMenu} className="py-2">{t}</Link>)}</div>
           </nav>
         </div>
       </dialog>
