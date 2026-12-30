@@ -1,7 +1,8 @@
 "use client";
 import { startTransition as startAction, useActionState, useEffect, useRef, useState } from "react";
-import { changeStaffPassword, createStaff, deleteProducts, deleteReview, deleteStaff, login, saveProduct, saveSettings, setPaid, setPhoto, setStatus, type FormState } from "@/app/admin/actions";
-import { CATEGORIES, COLORS, MAX_IMAGES, PAY_LABEL, WALLETS, type OrderStatus, type Product, type Settings } from "@/lib/shared";
+import { changeStaffAccess, changeStaffPassword, createStaff, deleteNote, deleteProducts, deleteReview, deleteStaff, login, saveCustomerCard, saveProduct, saveSale, saveSettings, setPaid, setPhoto, setStatus, writeNote, type FormState } from "@/app/admin/actions";
+import { SECTIONS } from "@/lib/access";
+import { CATEGORIES, COLORS, MAX_IMAGES, SOCIAL, type OrderStatus, type Product, type Settings } from "@/lib/shared";
 
 const Msg = ({ s }: { s: FormState }) => <div aria-live="polite">{s.error && <p className="notice">{s.error}</p>}{s.ok && <p className="text-ok">{s.ok}</p>}</div>;
 
@@ -157,6 +158,7 @@ export function ProductForm({ p }: { p?: Product }) {
           <label><span className="label">Price (Rs)</span><input className="field" name="price" inputMode="numeric" defaultValue={p?.price} required /></label>
           <label><span className="label">Stock</span><input className="field" name="stock" inputMode="numeric" defaultValue={p?.stock} required /></label>
         </div>
+        <label className="block"><span className="label">Sale price (Rs)</span><input className="field" name="sale_price" inputMode="numeric" defaultValue={p?.sale_price ?? ""} placeholder="Empty means no discount" /><span className="mt-1.5 block text-sm text-ink-soft">Only for this watch. The shop shows the normal price crossed out next to it.</span></label>
         <label className="block"><span className="label">Category</span><select className="field" name="category" defaultValue={p?.category ?? ""} required><option value="" disabled>Choose</option>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
         <fieldset><legend className="label">Colours</legend>
           <div className="flex flex-wrap gap-2">{COLORS.map((c) => (
@@ -170,6 +172,7 @@ export function ProductForm({ p }: { p?: Product }) {
       </div>
       <div className="space-y-6">
         <Photos initial={p?.images ?? []} colors={p?.photo_colors ?? {}} onBusy={setUp} />
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="gift_box" defaultChecked={p?.gift_box ?? true} className="size-5 accent-gold" />Comes in a gift box</label>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="active" defaultChecked={p?.active ?? true} className="size-5 accent-gold" />Show this watch in the shop</label>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="featured" defaultChecked={p?.featured} className="size-5 accent-gold" />Show it large at the top of the home page</label>
         <p className="text-sm text-ink-soft">The home page shows up to 4 large watches. It uses the second photo when there is one, so make that a close one.</p>
@@ -206,21 +209,83 @@ export function SettingsForm({ s: v }: { s: Settings }) {
       <label className="block"><span className="label">WhatsApp number</span><input className="field" name="whatsapp" type="tel" defaultValue={v.whatsapp} placeholder="0300 1234567" /><span className="mt-1.5 block text-sm text-ink-soft">The WhatsApp buttons appear in the shop when this is filled in.</span></label>
       <label className="block"><span className="label">Contact email</span><input className="field" name="email" type="email" defaultValue={v.email} /></label>
       <div><label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="photo_promise" defaultChecked={v.photo_promise} className="size-5 accent-gold" />Promise a photo before sending</label><p className="text-sm text-ink-soft">The shop tells customers they get a WhatsApp photo of their own watch before you send it. Turn it off if you cannot do this for every order.</p></div>
-      <h2 className="pt-6 text-xl">Easypaisa and JazzCash</h2>
-      <p className="text-ink-soft">Customers send the money to your account and give you the transaction ID. Leave a number empty to turn that method off.</p>
-      {WALLETS.map((w) => (
-        <div key={w} className="grid gap-4 sm:grid-cols-2">
-          <label><span className="label">{PAY_LABEL[w]} number</span><input className="field" name={`${w}_number`} type="tel" defaultValue={v[`${w}_number`]} placeholder="0300 1234567" maxLength={20} /></label>
-          <label><span className="label">Account name</span><input className="field" name={`${w}_name`} defaultValue={v[`${w}_name`]} maxLength={80} /></label>
-        </div>
-      ))}
+      <h2 className="pt-6 text-xl">Social media</h2>
+      <p className="text-ink-soft">Write your page name or paste its link. The shop shows it at the bottom of every page and on Contact. Leave it empty to hide it.</p>
+      {SOCIAL.map((x) => <label key={x.id} className="block"><span className="label">{x.label}</span><input className="field" name={x.id} defaultValue={v[x.id]} placeholder={x.example} maxLength={300} autoCapitalize="none" spellCheck={false} /></label>)}
       <Msg s={s} />
       <button className="btn-gold" disabled={busy}>{busy ? "Saving…" : "Save settings"}</button>
     </form>
   );
 }
 
+export function SaleForm({ s: v }: { s: Settings }) {
+  const [s, run, busy] = useActionState(saveSale, {} as FormState);
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startAction(() => run(f)); }} className="max-w-xl space-y-5">
+      <label className="block"><span className="label">Name of the sale</span><input className="field" name="sale_name" defaultValue={v.sale_name} maxLength={40} placeholder="Eid Sale" /></label>
+      <label className="block"><span className="label">Discount (%)</span><input className="field" name="sale_percent" inputMode="numeric" defaultValue={v.sale_percent || ""} required placeholder="20" /><span className="mt-1.5 block text-sm text-ink-soft">Prices are rounded down to 10 rupees.</span></label>
+      <label className="block"><span className="label">Which watches</span><select className="field" name="sale_category" defaultValue={v.sale_category}><option value="">All watches</option>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label><span className="label">First day</span><input className="field" type="date" name="sale_starts" defaultValue={v.sale_starts ?? ""} /><span className="mt-1.5 block text-sm text-ink-soft">Empty: starts now.</span></label>
+        <label><span className="label">Last day</span><input className="field" type="date" name="sale_ends" defaultValue={v.sale_ends ?? ""} /><span className="mt-1.5 block text-sm text-ink-soft">Empty: runs until you end it.</span></label>
+      </div>
+      <Msg s={s} />
+      <button className="btn-gold" disabled={busy}>{busy ? "Saving…" : "Save sale"}</button>
+    </form>
+  );
+}
+
+export function CustomerCard({ id, label, day, about }: { id: string; label: string; day: string; about: string }) {
+  const [s, run, busy] = useActionState(saveCustomerCard, {} as FormState);
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startAction(() => run(f)); }} className="mt-4 space-y-4">
+      <input type="hidden" name="id" value={id} />
+      <label className="block"><span className="label">Label</span><select className="field" name="label" defaultValue={label}><option value="">No label</option><option value="vip">VIP</option><option value="careful">Be careful</option></select></label>
+      <div className="space-y-4">
+        <label className="block"><span className="label">Contact again on</span><input className="field" type="date" name="follow_up" defaultValue={day} min="2020-01-01" max="2099-12-31" /></label>
+        <label className="block"><span className="label">About</span><input className="field" name="follow_up_about" defaultValue={about} maxLength={200} placeholder="Wants a silver watch" /></label>
+      </div>
+      <Msg s={s} />
+      <button className="btn-line" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+    </form>
+  );
+}
+export function NoteForm({ id }: { id: string }) {
+  const [s, run, busy] = useActionState(writeNote, {} as FormState);
+  return <form action={run} className="mt-4 space-y-3"><input type="hidden" name="id" value={id} /><label className="block"><span className="sr-only">New note</span><textarea className="field min-h-24" name="body" maxLength={1000} required placeholder="What did you talk about?" /></label><Msg s={s} /><button className="btn-line" disabled={busy}>{busy ? "Saving…" : "Add note"}</button></form>;
+}
+export function DeleteNote({ id }: { id: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" className="min-h-11 px-2 text-sm text-danger underline underline-offset-4" onClick={() => dialog.current?.showModal()}>Delete</button>
+      <ConfirmDialog open={dialog} title="Delete this note?" body="This cannot be undone."><form action={deleteNote} onSubmit={() => dialog.current?.close()}><input type="hidden" name="id" value={id} /><button className="btn-danger">Delete</button></form></ConfirmDialog>
+    </>
+  );
+}
+
 const NewPassword = () => <label className="block"><span className="label">Password</span><input className="field" name="password" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} minLength={10} maxLength={200} required /><span className="mt-1.5 block text-sm text-ink-soft">At least 10 characters. It is not shown again, so note it now.</span></label>;
+function AccessPicker({ access }: { access: string[] }) {
+  return (
+    <fieldset><legend className="label">What they may open</legend>
+      <div className="space-y-2">{SECTIONS.map((s) => (
+        <label key={s.id} className="grid grid-cols-[6.5rem_1fr] items-center gap-3"><span>{s.label}</span>
+          <select className="field" name={`access_${s.id}`} defaultValue={access.includes(`${s.id}_edit`) ? "edit" : access.includes(s.id) ? "look" : ""}><option value="">No access</option><option value="look">{s.look}</option>{"edit" in s && <option value="edit">{s.edit}</option>}</select>
+        </label>))}</div>
+      <p className="mt-2 text-sm text-ink-soft">Orders and Customers show names, phone numbers and addresses. Give them only to people you trust.</p>
+    </fieldset>
+  );
+}
+export function StaffAccess({ id, name, access }: { id: string; name: string; access: string[] }) {
+  const [s, run, busy] = useActionState(changeStaffAccess, {} as FormState);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" aria-expanded={open} className="min-h-11 px-2 underline underline-offset-4" onClick={() => setOpen(!open)}>Change access</button>
+      {open && <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); startAction(() => run(f)); }} aria-label={`Access for ${name}`} className="order-last w-full max-w-md space-y-4 px-2 py-3"><input type="hidden" name="id" value={id} /><AccessPicker access={access} /><Msg s={s} /><button className="btn-gold" disabled={busy}>{busy ? "Saving…" : "Save access"}</button></form>}
+    </>
+  );
+}
 export function AddStaffForm() {
   const [s, run, busy] = useActionState(createStaff, {} as FormState);
   return (
@@ -228,8 +293,7 @@ export function AddStaffForm() {
       <label className="block"><span className="label">Name</span><input className="field" name="name" autoComplete="off" required maxLength={60} /></label>
       <label className="block"><span className="label">Email</span><input className="field" name="email" type="email" autoComplete="off" required maxLength={200} /></label>
       <NewPassword />
-      <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="can_edit" defaultChecked className="size-5 accent-gold" />Can add and change watches</label>
-      <p className="text-sm text-ink-soft">Without the tick they can only look at watches, prices and stock.</p>
+      <AccessPicker access={["watches", "watches_edit"]} />
       <Msg s={s} />
       <button className="btn-gold" disabled={busy}>{busy ? "Adding…" : "Add colleague"}</button>
     </form>

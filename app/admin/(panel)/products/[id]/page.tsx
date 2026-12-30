@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/components/admin-forms";
-import { requireEditor } from "@/lib/auth";
+import { requireAccess } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { formatDate, isUuid, type Product } from "@/lib/shared";
 export const generateMetadata = async ({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> => ({ title: (await params).id === "new" ? "Add a watch" : "Edit watch" });
 export default async function Edit({ params }: { params: Promise<{ id: string }> }) {
-  await requireEditor();
+  await requireAccess("watches_edit");
   const { id } = await params;
   const p = id !== "new" && isUuid(id) ? (await query<Product>("select * from products where id = $1", [id]))[0] : undefined;
   if (id !== "new" && !p) notFound();

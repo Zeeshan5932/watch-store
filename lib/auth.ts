@@ -2,14 +2,13 @@ import { createHmac, createHash, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { can, homeOf, type Access, type User } from "./access";
 import { isUuid } from "./shared";
 import { checkStaff, staffById } from "./staff";
 
 const COOKIE = "admin_session";
 const HOURS = 12;
 const OWNER = "owner";
-/** The owner sees everything. Staff see only watches, and change them only when canEdit is true. */
-export type User = { role: "owner" | "staff"; name: string; canEdit: boolean };
 
 function config() {
   const { ADMIN_EMAIL, ADMIN_PASSWORD, SESSION_SECRET } = process.env;
@@ -42,27 +41,26 @@ export const currentUser = cache(async (): Promise<User | null> => {
   const [who, expires, mac] = ((await cookies()).get(COOKIE)?.value ?? "").split(".");
   if (!who || !expires || !mac || !(Number(expires) > Date.now())) return null;
   const value = `${who}.${expires}`;
-  if (who === OWNER) return same(mac, sign(value, config().ADMIN_PASSWORD)) ? { role: "owner", name: "Owner", canEdit: true } : null;
+  if (who === OWNER) return same(mac, sign(value, config().ADMIN_PASSWORD)) ? { role: "owner", name: "Owner", access: [] } : null;
   const staff = isUuid(who) ? await staffById(who) : undefined;
-  return staff && same(mac, sign(value, staff.password_hash)) ? { role: "staff", name: staff.name, canEdit: staff.can_edit } : null;
+  return staff && same(mac, sign(value, staff.password_hash)) ? { role: "staff", name: staff.name, access: staff.access ?? [] } : null;
 });
 
 /** Owner only. Call this first in every admin page and action, unless staff may use it. */
 export async function requireAdmin() {
-  const user = await currentUser();
-  if (!user) redirect("/admin/login");
-  if (user.role !== "owner") redirect("/admin/products");
+  const user = await requireUser();
+  if (user.role !== "owner") redirect(homeOf(user));
   return user;
 }
-/** Owner and staff: for looking at watches. */
-export async function requireStaff() {
-  const user = await currentUser();
-  if (!user) redirect("/admin/login");
+/** The owner, and staff the owner gave this access. Call this first in every page and action that staff may use. */
+export async function requireAccess(what: Access) {
+  const user = await requireUser();
+  if (!can(user, what)) redirect(homeOf(user));
   return user;
 }
-/** Owner and staff who may add and change watches. */
-export async function requireEditor() {
-  const user = await requireStaff();
-  if (!user.canEdit) redirect("/admin/products");
+/** Anyone who is logged in. Only for the frame around the pages. */
+export async function requireUser() {
+  const user = await currentUser();
+  if (!user) redirect("/admin/login");
   return user;
 }

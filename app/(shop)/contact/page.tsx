@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { OpenHelper } from "@/components/helper";
+import { SocialLinks } from "@/components/social";
 import { getSettings } from "@/lib/products";
 import { whatsappLink } from "@/lib/shared";
 export const metadata: Metadata = { title: "Contact" };
@@ -15,6 +16,7 @@ export default async function Contact() {
         {s.whatsapp && <a className="btn-line" href={`tel:${s.whatsapp}`}>Call {s.whatsapp}</a>}
         {s.email && <a className="btn-line" href={`mailto:${s.email}`}>{s.email}</a>}
       </div>
+      <SocialLinks s={s} className="mt-8" />
       {!s.whatsapp && !s.email && <p className="mt-6">Our phone number will be here soon. We call every customer to confirm the order, so you can also ask us then.</p>}
     </div>
   );

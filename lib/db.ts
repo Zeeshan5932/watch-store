@@ -57,13 +57,13 @@ async function openLocal(): Promise<Db> {
   };
 }
 
-async function insertSamples(q: Query, samples: Record<string, string | number | string[]>[]) {
+async function insertSamples(q: Query, samples: Record<string, string | number | boolean | string[]>[]) {
   for (const [i, p] of samples.entries()) {
     await q(
-      `insert into products (slug,name,category,brand,movement,strap,dial_size,water_resistance,warranty,description,price,stock,images,colors,created_at,photo_colors)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14, now() - $15::int * interval '1 minute', $16::jsonb)`,
+      `insert into products (slug,name,category,brand,movement,strap,dial_size,water_resistance,warranty,description,price,stock,images,colors,created_at,photo_colors,gift_box)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14, now() - $15::int * interval '1 minute', $16::jsonb, $17)`,
       [p.slug, p.name, p.category, p.brand, p.movement, p.strap, p.dial_size, p.water_resistance, p.warranty, p.description,
-        p.price, p.stock, p.images, p.colors, i, JSON.stringify(p.photo_colors)],
+        p.price, p.stock, p.images, p.colors, i, JSON.stringify(p.photo_colors), p.gift_box ?? false],
     );
   }
 }

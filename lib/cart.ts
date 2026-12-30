@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 // Only ids, colours and quantities are kept in the browser. Names, prices and stock always come from the server.
 export type CartLine = { id: string; qty: number; color: string };
-export type CartProduct = { id: string; slug: string; name: string; price: number; stock: number; colors: string[]; images: string[]; photo_colors: Record<string, string> };
+export type CartProduct = { id: string; slug: string; name: string; price: number; was: number | null; stock: number; colors: string[]; images: string[]; photo_colors: Record<string, string> };
 export type CartInfo = { products: CartProduct[]; settings: { delivery_fee: number; free_delivery_over: number } };
 
 const KEY = "watch-cart", EMPTY: CartLine[] = [];

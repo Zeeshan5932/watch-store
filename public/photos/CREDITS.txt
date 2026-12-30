@@ -20,3 +20,7 @@ frame: https://images.unsplash.com/photo-1696688713460-de12ac76ebc6
 move: https://images.unsplash.com/photo-1731446451174-f03dedf514ff
 suit: https://images.unsplash.com/photo-1472417583565-62e7bdeda490
 taupe: https://images.unsplash.com/photo-1524592094714-0f0654e20314
+
+box-closed.webp, box-open.webp: 3D design made for this shop with its own logo. Not a photo. Replace them with photos of the real box.
+
+The dark photos in public/samples were made brighter for the black shop (30 Dec 2026).

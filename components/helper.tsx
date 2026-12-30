@@ -10,7 +10,7 @@ import { WatchImage } from "./watch-image";
 
 const OPEN_HELPER = "open-helper";
 type Line = { me: true; text: string } | ({ me: false; urdu?: boolean } & Reply);
-const START = ["Men's watches under 40,000", "How can I pay?", "What does delivery cost?", "Where is my order?"];
+const START = ["Men's watches under 6,000", "How can I pay?", "What does delivery cost?", "Where is my order?"];
 
 export function OpenHelper({ className, children }: { className: string; children: React.ReactNode }) {
   return <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_HELPER))}>{children}</button>;
@@ -45,7 +45,7 @@ export function Helper() {
   return (
     <>
       <button ref={opener} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="helper" aria-label={open ? "Close help" : "Need help?"}
-        className={`fixed right-4 z-30 flex size-14 items-center justify-center gap-2.5 rounded-full bg-band lg:h-13 lg:w-auto lg:px-5 text-white shadow-[0_6px_24px_rgb(0_0_0/.6)] ring-1 ring-gold/60 hover:bg-night lg:right-6 ${lift} ${open ? "max-sm:hidden" : ""}`}>
+        className={`fixed right-4 z-30 flex size-14 items-center justify-center gap-2.5 rounded-full bg-band lg:h-13 lg:w-auto lg:px-5 text-white shadow-[0_6px_24px_rgb(0_0_0/.6)] ring-1 ring-silver/60 hover:bg-night lg:right-6 ${lift} ${open ? "max-sm:hidden" : ""}`}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden><path d="M4 5h16v11H10l-4.500 4V16H4Z" /></svg><span className="max-lg:hidden">{open ? "Close help" : "Need help?"}</span>
       </button>
       <section id="helper" hidden={!open} aria-label="Shop helper" onKeyDown={(e) => { if (e.key === "Escape") close(); }}

@@ -5,18 +5,20 @@ import { useRef } from "react";
 import { CATEGORIES } from "@/lib/shared";
 
 /** A normal GET form, so every search has its own link that can be shared. */
-export function ShopFilters({ f, total }: { f: Record<string, string | undefined>; total: number }) {
+export function ShopFilters({ f, total, sale }: { f: Record<string, string | undefined>; total: number; /** Some watches cost less now. */ sale: boolean }) {
   const form = useRef<HTMLFormElement>(null);
   const line = "min-h-12 border-b border-line bg-transparent focus:border-ink focus:outline-none focus-visible:outline-2";
+  const tab = "border-b-2 border-transparent py-5 text-lg font-medium whitespace-nowrap text-ink-soft hover:text-ink aria-[current]:border-gold aria-[current]:text-ink";
   return (
     <div className="px-5 sm:px-8 lg:px-12">
       <nav aria-label="Category" className="no-bar -mx-5 flex gap-8 overflow-x-auto border-b border-line px-5 sm:mx-0 sm:px-0">
         {[{ id: "", label: "All" }, ...CATEGORIES].map((c) => (
-          <Link key={c.id} href={c.id ? `/products?category=${c.id}` : "/products"} aria-current={(f.category ?? "") === c.id ? "page" : undefined}
-            className="border-b-2 border-transparent py-5 text-lg font-medium whitespace-nowrap text-ink-soft hover:text-ink aria-[current]:border-gold aria-[current]:text-ink">{c.label}</Link>
+          <Link key={c.id} href={c.id ? `/products?category=${c.id}` : "/products"} aria-current={!f.sale && (f.category ?? "") === c.id ? "page" : undefined} className={tab}>{c.label}</Link>
         ))}
+        {(sale || f.sale) && <Link href="/products?sale=1" aria-current={f.sale ? "page" : undefined} className={tab}>Sale</Link>}
       </nav>
       <Form ref={form} action="/products" className="flex flex-wrap items-center gap-x-6 gap-y-3 py-5">
+        {f.sale && <input type="hidden" name="sale" value="1" />}
         {f.category && <input type="hidden" name="category" value={f.category} />}
         {f.color && <label className="flex min-h-12 items-center gap-2"><input type="checkbox" name="color" value={f.color} defaultChecked className="size-5 accent-gold" />{f.color} only</label>}
         <input className={`${line} w-full sm:w-64`} type="search" name="q" defaultValue={f.q} placeholder="Search watches" aria-label="Search watches" maxLength={80} />

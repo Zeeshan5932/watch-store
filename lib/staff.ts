@@ -2,7 +2,7 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { query } from "./db.ts";
 
-export type Staff = { id: string; name: string; email: string; can_edit: boolean; created_at: string };
+export type Staff = { id: string; name: string; email: string; access: string[] | null; created_at: string };
 type Row = Staff & { password_hash: string };
 
 const derive = (password: string, salt: string) => new Promise<Buffer>((done, fail) =>
@@ -24,14 +24,15 @@ export async function checkStaff(email: string, password: string) {
   return row && ok ? row : undefined;
 }
 export const staffById = async (id: string) => (await query<Row>("select * from staff where id = $1", [id]))[0];
-export const listStaff = () => query<Staff>("select id, name, email, can_edit, created_at from staff order by created_at");
+export const listStaff = () => query<Staff>("select id, name, email, access, created_at from staff order by created_at");
 /** Returns false when the email is already used. */
-export async function addStaff(s: { name: string; email: string; password: string; canEdit: boolean }) {
-  const rows = await query("insert into staff (name, email, password_hash, can_edit) values ($1,$2,$3,$4) on conflict (email) do nothing returning id",
-    [s.name, s.email.toLowerCase(), await hash(s.password), s.canEdit]);
+export async function addStaff(s: { name: string; email: string; password: string; access: string[] }) {
+  const rows = await query("insert into staff (name, email, password_hash, access) values ($1,$2,$3,$4) on conflict (email) do nothing returning id",
+    [s.name, s.email.toLowerCase(), await hash(s.password), s.access]);
   return rows.length > 0;
 }
 /** Signs the colleague out everywhere, because the hash is part of the session key. */
 export const setStaffPassword = async (id: string, password: string) => { await query("update staff set password_hash = $2 where id = $1", [id, await hash(password)]); };
-export const setStaffEdit = async (id: string, canEdit: boolean) => { await query("update staff set can_edit = $2 where id = $1", [id, canEdit]); };
+/** Works at once, because the access is read again on every page. */
+export const setStaffAccess = async (id: string, access: string[]) => { await query("update staff set access = $2 where id = $1", [id, access]); };
 export const removeStaff = async (id: string) => { await query("delete from staff where id = $1", [id]); };

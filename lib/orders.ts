@@ -1,8 +1,9 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { query, tx } from "./db.ts";
+import { PRICED } from "./prices.ts";
 import {
-  deliveryFee, isUuid, isWallet, NEXT_STATUS, normalizePhone, PAY_LABEL, payMethods,
-  type Order, type OrderItem, type OrderStatus, type PayMethod, type Product, type Settings,
+  deliveryFee, isUuid, NEXT_STATUS, normalizePhone,
+  type Order, type OrderItem, type OrderStatus, type Product, type Settings,
 } from "./shared.ts";
 
 /** An error whose message is safe to show to the customer. */
@@ -11,7 +12,6 @@ export class UserError extends Error {}
 export type OrderInput = {
   name: string; phone: string; address: string; city: string;
   items: { id: string; qty: number; color?: string }[];
-  payment?: PayMethod;
   /** The total the customer saw. If it is out of date, they are asked to look again. */
   expectedTotal: number;
   /** Same key = same order, so a double tap never orders twice. */
@@ -58,7 +58,7 @@ export async function placeOrder(input: OrderInput): Promise<{ token: string; or
 
     // "for update" locks these watches, so two buyers cannot both take the last one.
     const products = await q<Product>(
-      "select * from products where id = any($1::uuid[]) and active order by id for update", [items.map((i) => i.id)]);
+      `select *, ${PRICED} from products where id = any($1::uuid[]) and active order by id for update`, [items.map((i) => i.id)]);
     const lines = items.map((i) => {
       const p = products.find((x) => x.id === i.id);
       if (!p) throw new UserError("A watch in your cart is no longer available. Please remove it and try again.");
@@ -73,8 +73,6 @@ export async function placeOrder(input: OrderInput): Promise<{ token: string; or
     });
 
     const [settings] = await q<Settings>("select * from settings where id = 1");
-    const payment = input.payment ?? "cod";
-    if (!payMethods(settings).includes(payment)) throw new UserError("This way to pay is not available now. Please choose another one.");
     const subtotal = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
     const fee = deliveryFee(subtotal, settings);
     if (subtotal + fee !== input.expectedTotal) {
@@ -82,13 +80,13 @@ export async function placeOrder(input: OrderInput): Promise<{ token: string; or
     }
 
     const [order] = await q<{ id: string; token: string; order_no: string }>(
-      `insert into orders (order_no, token, request_key, name, phone, address, city, subtotal, delivery_fee, total, payment_method)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id, token, order_no`,
+      `insert into orders (order_no, token, request_key, name, phone, address, city, subtotal, delivery_fee, total)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id, token, order_no`,
       [orderNumber(), randomBytes(24).toString("base64url"), input.requestKey, input.name.trim(), phone,
-        input.address.trim(), input.city.trim(), subtotal, fee, subtotal + fee, payment]);
+        input.address.trim(), input.city.trim(), subtotal, fee, subtotal + fee]);
     for (const { p, qty, color } of lines) {
-      await q("insert into order_items (order_id, product_id, product_name, quantity, price, color) values ($1,$2,$3,$4,$5,$6)",
-        [order.id, p.id, p.name, qty, p.price, color]);
+      await q("insert into order_items (order_id, product_id, product_name, quantity, price, color, full_price) values ($1,$2,$3,$4,$5,$6,$7)",
+        [order.id, p.id, p.name, qty, p.price, color, p.was ?? null]);
       await q("update products set stock = stock - $2 where id = $1", [p.id, qty]);
     }
     return { token: order.token, order_no: order.order_no };
@@ -101,7 +99,6 @@ export async function changeStatus(id: string, next: OrderStatus): Promise<void>
     const [o] = await q<Order>("select * from orders where id = $1 for update", [id]);
     if (!o) throw new UserError("Order not found.");
     if (!NEXT_STATUS[o.status].includes(next)) throw new UserError(`This order is already ${o.status}. Reload the page.`);
-    if (next === "shipped" && isWallet(o.payment_method) && !o.paid) throw new UserError(`Check the ${PAY_LABEL[o.payment_method]} payment and mark it received before you ship.`);
     const restore = (next === "cancelled" || next === "returned") && !o.stock_restored;
     if (restore) {
       await q(`update products p set stock = p.stock + i.n
@@ -111,19 +108,7 @@ export async function changeStatus(id: string, next: OrderStatus): Promise<void>
   });
 }
 
-/** The customer sends the transaction ID after paying. Only the shop owner can mark it as received. */
-export async function savePaymentRef(token: string, ref: string): Promise<void> {
-  const id = ref.replace(/[\s-]/g, "").toUpperCase();
-  if (!/^[A-Z0-9]{6,30}$/.test(id)) throw new UserError("Enter the transaction ID from your payment message.");
-  try {
-    const done = await query(`update orders set payment_ref = $2 where token = $1 and payment_method <> 'cod' and not paid
-      and status in ('pending','confirmed') returning id`, [token, id]);
-    if (!done.length) throw new UserError("This order can no longer be changed. Please contact us.");
-  } catch (e) {
-    if ((e as { code?: string }).code === "23505") throw new UserError("This transaction ID was already used for another order.");
-    throw e;
-  }
-}
+/** Only for old Easypaisa and JazzCash orders. */
 export async function markPaid(id: string): Promise<void> {
   if (!isUuid(id)) throw new UserError("Order not found.");
   const done = await query("update orders set paid = true where id = $1 and payment_method <> 'cod' and not paid and status not in ('cancelled','returned') returning id", [id]);
@@ -136,11 +121,15 @@ export async function markPhoto(id: string, sent: boolean): Promise<void> {
   if (!done.length) throw new UserError("Only a confirmed order can get a photo note. Reload the page.");
 }
 
-const withItems = async (order?: Order) => order && {
-  order,
-  items: await query<OrderItem>(`select i.id, i.product_id, i.product_name, i.color, i.quantity, i.price, p.slug from order_items i
-    left join products p on p.id = i.product_id and p.active where i.order_id = $1 order by i.product_name, i.color`, [order.id]),
-};
+const itemsOf = (ids: string[]) => query<OrderItem & { order_id: string }>(`select i.id, i.order_id, i.product_id, i.product_name, i.color, i.quantity, i.price, i.full_price, p.slug from order_items i
+  left join products p on p.id = i.product_id and p.active where i.order_id = any($1::uuid[]) order by i.product_name, i.color`, [ids]);
+const withItems = async (order?: Order) => order && { order, items: await itemsOf([order.id]) };
+/** Newest first. A key without an order is left out. */
+export async function ordersByTokens(tokens: string[]) {
+  const orders = await query<Order>("select * from orders where token = any($1::text[]) order by created_at desc", [tokens]);
+  const items = await itemsOf(orders.map((o) => o.id));
+  return orders.map((order) => ({ order, items: items.filter((i) => i.order_id === order.id) }));
+}
 export const orderByToken = async (token: string) => withItems((await query<Order>("select * from orders where token = $1", [token]))[0]);
 export const orderById = async (id: string) => (isUuid(id) ? withItems((await query<Order>("select * from orders where id = $1", [id]))[0]) : undefined);
 export async function trackOrder(orderNo: string, phone: string) {

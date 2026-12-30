@@ -1,14 +1,13 @@
 import { faqs } from "./faq.ts";
 import { trackOrder } from "./orders.ts";
-import { findProducts, getSettings } from "./products.ts";
-import { query } from "./db.ts";
-import { COLORS, money, photosFor, STATUS_LABEL, whatsappLink, type OrderStatus, type Product } from "./shared.ts";
+import { findProducts, getSettings, productsNamedIn } from "./products.ts";
+import { COLORS, money, photosFor, STATUS_LABEL, STATUS_NOTE, whatsappLink, type Product } from "./shared.ts";
 
 /** The shop's automatic helper. It uses fixed rules and the shop's own data, so it never makes up a price or a promise. */
 export type Reply = { text: string; watches?: { slug: string; name: string; price: number; image: string | null; color?: string }[]; links?: { href: string; label: string }[]; orderNo?: string };
 export const isUrdu = (text: string) => text.toLowerCase().split(/[^a-z]+/).some((w) => URDU.has(w));
 
-const URDU = new Set("kya hai hain kaise kesy kaisay kitna kitne kitni ghari ghariyan kahan mujhe chahiye chahye kab karna mein mera meri ka ki ko koi aur nahi ap aap dikhao dikhayen batao btao sasti sasta acha achi salam assalam hazar kr to wapsi wapas wapis kharab nikli khareedna kharidna mangwani mangwana paise paisay kahan tak wali wala".split(" "));
+const URDU = new Set("kya hai hain kaise kesy kaisay kitna kitne kitni ghari ghariyan kahan mujhe chahiye chahye kab karna mein mera meri ka ki ko koi aur nahi ap aap dikhao dikhayen batao btao sasti sasta acha achi salam assalam hazar kr to wapsi wapas wapis kharab nikli khareedna kharidna mangwani mangwana paise paisay kahan tak wali wala milega milegi milta milti".split(" "));
 const CATEGORY: Record<string, string> = {
   men: "men", mens: "men", man: "men", gents: "men", mard: "men", mardana: "men", husband: "men",
   women: "women", womens: "women", woman: "women", ladies: "women", lady: "women", girls: "women", larki: "women", zanana: "women", wife: "women",
@@ -37,29 +36,22 @@ export async function answer(message: string, before: { orderNo?: string; urdu?:
   const s = await getSettings();
   const contact = s.whatsapp ? [{ href: whatsappLink(s.whatsapp, "Hello, I have a question."), label: "WhatsApp" }] : [{ href: "/contact", label: say("Contact us", "Rabta karein") }];
 
-  // 1. An order's status. It needs the order number and the phone together, like the Track order page.
+  // 1. An order's status. It needs the order number and the phone together, like the My orders page.
   const phone = /(?:\+?92|0)\s?3\d{2}[\s-]?\d{7}/.exec(text)?.[0];
   const orderNo = /\bws-?([a-z0-9]{7})\b/.exec(text)?.[1]?.toUpperCase().replace(/^/, "WS-") ?? (phone ? before.orderNo : undefined);
   if (orderNo && phone) {
     const r = await trackOrder(orderNo, phone);
-    if (!r) return { text: say("No order matches that number and phone. Please check both.", "Is order number aur mobile number ka koi order nahi mila. Dono dobara check karein."), links: [{ href: "/track", label: "Track order" }] };
-    const next: Record<OrderStatus, [string, string]> = {
-      pending: ["We will call you to confirm it.", "Hum confirm karne ke liye call karenge."],
-      confirmed: ["We are getting it ready to send.", "Bhejne ki tayari ho rahi hai."],
-      shipped: ["It is on its way to you.", "Ye aap ki taraf rawana hai."],
-      delivered: ["You can write a review on the watch page.", "Aap watch ke page par review likh sakte hain."],
-      cancelled: ["Contact us if this is a mistake.", "Agar ghalti se hua hai to rabta karein."], returned: ["", ""],
-    };
-    const [en, roman] = next[r.order.status];
+    if (!r) return { text: say("No order matches that number and phone. Please check both.", "Is order number aur mobile number ka koi order nahi mila. Dono dobara check karein."), links: [{ href: "/track", label: "My orders" }] };
+    const [en, roman] = STATUS_NOTE[r.order.status];
     return { text: `${r.order.order_no}: ${STATUS_LABEL[r.order.status]}. ${say("Total", "Kul raqam")} ${money(r.order.total)}. ${say(en, roman)}`.trim() };
   }
   if (orderNo) return { text: say("Now write the mobile number you ordered with.", "Ab wo mobile number likhein jis se order kiya tha."), orderNo };
   if (phone) return { text: say("Please also write your order number. It looks like WS-7K2M9QA.", "Order number bhi likhein. Wo aisa hota hai: WS-7K2M9QA.") };
   const best = faqs(s).map((f) => ({ f, n: words.reduce((n, w) => n + (f.words.includes(w) ? (COMMON.has(w) ? 1 : 2) : 0), 0) })).sort((a, b) => b.n - a.n)[0];
-  if (has(TRACKING) || (best.n < 2 && /\b(my|mera) order\b/.test(text))) return { text: say("Write your order number, for example WS-7K2M9QA.", "Apna order number likhein, jaise WS-7K2M9QA."), links: [{ href: "/track", label: "Track order" }] };
+  if (has(TRACKING) || (best.n < 2 && /\b(my|mera) order\b/.test(text))) return { text: say("Write your order number, for example WS-7K2M9QA.", "Apna order number likhein, jaise WS-7K2M9QA."), links: [{ href: "/track", label: "My orders" }] };
 
   // 2. A watch asked for by its name.
-  const named = await query<Product>("select * from products where active and position(lower(name) in $1) > 0 order by length(name) desc limit 3", [text]);
+  const named = await productsNamedIn(text);
   if (named.length && !best.n) {
     const p = named[0];
     return { text: say(`${p.name} is ${money(p.price)}. ${p.stock ? "It is in stock." : "It is sold out."}`, `${p.name} ki qeemat ${money(p.price)} hai. ${p.stock ? "Stock mein hai." : "Abhi khatam hai."}`), watches: named.map((x) => card(x)) };

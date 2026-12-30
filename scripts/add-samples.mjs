@@ -11,9 +11,9 @@ await db.exec(readFileSync("db/schema.sql", "utf8"));
 let added = 0;
 await db.transaction(async (t) => {
   for (const [i, p] of JSON.parse(readFileSync("db/samples.json", "utf8")).entries()) {
-    const r = await t.query(`insert into products (slug,name,category,brand,movement,strap,dial_size,water_resistance,warranty,description,price,stock,images,colors,created_at,photo_colors)
-      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14, now() - $15::int * interval '1 second', $16::jsonb) on conflict (slug) do nothing returning id`,
-      [p.slug, p.name, p.category, p.brand, p.movement, p.strap, p.dial_size, p.water_resistance, p.warranty, p.description, p.price, p.stock, p.images, p.colors, i, JSON.stringify(p.photo_colors)]);
+    const r = await t.query(`insert into products (slug,name,category,brand,movement,strap,dial_size,water_resistance,warranty,description,price,stock,images,colors,created_at,photo_colors,gift_box)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14, now() - $15::int * interval '1 second', $16::jsonb, $17) on conflict (slug) do nothing returning id`,
+      [p.slug, p.name, p.category, p.brand, p.movement, p.strap, p.dial_size, p.water_resistance, p.warranty, p.description, p.price, p.stock, p.images, p.colors, i, JSON.stringify(p.photo_colors), p.gift_box ?? false]);
     added += r.rows.length;
     // A sample that still shows only its first photos also gets the photos of its other colours.
     await t.query(`update products set images = $3, photo_colors = $4::jsonb, colors = case when colors = '{}' then $2::text[] else colors end

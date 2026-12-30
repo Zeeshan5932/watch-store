@@ -127,3 +127,42 @@ alter table orders add column if not exists photo_sent_at timestamptz;
 
 -- Not used any more: the "See it on your wrist" view was removed. Kept so that saved positions are not lost.
 alter table products add column if not exists wrist_marks jsonb not null default '{}';
+
+-- The watch comes in a gift box.
+alter table products add column if not exists gift_box boolean not null default false;
+-- Full links to the shop's own pages. Empty ones are not shown.
+alter table settings add column if not exists instagram text not null default '';
+alter table settings add column if not exists facebook text not null default '';
+alter table settings add column if not exists tiktok text not null default '';
+
+-- What the owner writes about a customer. The customer list itself comes from the orders, one customer per phone number.
+create table if not exists customers (
+  phone text primary key,
+  label text not null default '' check (label in ('','vip','careful')),
+  follow_up date,
+  follow_up_about text not null default ''
+);
+create table if not exists customer_notes (
+  id uuid primary key default gen_random_uuid(),
+  phone text not null,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists customer_notes_phone on customer_notes (phone, created_at desc);
+alter table customers enable row level security;
+alter table customer_notes enable row level security;
+
+-- What each colleague may open: "orders" = look, "orders_edit" = also change. See SECTIONS in lib/access.ts. can_edit is the old setting.
+alter table staff add column if not exists access text[];
+update staff set access = case when can_edit then '{watches,watches_edit}'::text[] else '{watches}'::text[] end where access is null;
+
+-- Lower prices. sale_price is for one watch. The sale in settings lowers all watches, or one category, by a percentage.
+alter table products add column if not exists sale_price integer check (sale_price > 0);
+alter table settings add column if not exists sale_name text not null default '';
+alter table settings add column if not exists sale_percent integer not null default 0 check (sale_percent between 0 and 90);
+alter table settings add column if not exists sale_category text not null default '' check (sale_category in ('','men','women','smart','sports'));
+alter table settings add column if not exists sale_starts date;
+alter table settings add column if not exists sale_ends date;
+-- The normal price when the watch was sold for less. "price" is always what the customer paid.
+alter table order_items add column if not exists full_price integer;
+-- The wallet columns are not used any more (cash on delivery only). Kept for old orders.

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { money, PAY_LABEL, STATUS_LABEL, type Order, type OrderItem, type OrderStatus } from "@/lib/shared";
+import { PAY_LABEL, STATUS_LABEL, type Order, type OrderItem, type OrderStatus } from "@/lib/shared";
 import { SumRows } from "./cart-view";
+import { Price } from "./price";
 
 const STEPS: OrderStatus[] = ["pending", "confirmed", "shipped", "delivered"];
 export function Progress({ status }: { status: OrderStatus }) {
@@ -23,9 +24,9 @@ export function Items({ order, items }: { order: Pick<Order, "subtotal" | "deliv
   return (
     <div>
       <ul className="mb-4 space-y-2 border-b border-line pb-4">
-        {items.map((i) => <li key={i.id} className="flex justify-between gap-4"><span>{i.product_name}{i.color && `, ${i.color}`} × {i.quantity}{order.status === "delivered" && i.slug && <Link href={`/products/${i.slug}#reviews`} className="block text-sm underline underline-offset-4">Write a review</Link>}</span><span className="whitespace-nowrap tabular-nums">{money(i.price * i.quantity)}</span></li>)}
+        {items.map((i) => <li key={i.id} className="flex justify-between gap-4"><span>{i.product_name}{i.color && `, ${i.color}`} × {i.quantity}{order.status === "delivered" && i.slug && <Link href={`/products/${i.slug}#reviews`} className="block text-sm underline underline-offset-4">Write a review</Link>}</span><span className="text-right"><Price p={{ price: i.price, was: i.full_price }} n={i.quantity} /></span></li>)}
       </ul>
-      <SumRows subtotal={order.subtotal} fee={order.delivery_fee} total={order.total} />
+      <SumRows subtotal={order.subtotal} fee={order.delivery_fee} total={order.total} saved={items.reduce((n, i) => n + (i.full_price ? (i.full_price - i.price) * i.quantity : 0), 0)} />
       <p className="mt-4 flex justify-between gap-4 text-sm text-ink-soft"><span>Payment</span><span>{PAY_LABEL[order.payment_method]}{order.payment_method !== "cod" && (order.paid ? ", received" : ", not received yet")}</span></p>
     </div>
   );

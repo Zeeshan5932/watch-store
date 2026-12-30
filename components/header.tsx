@@ -44,7 +44,7 @@ export function Header() {
           <Link href="/" className="py-2 lg:order-1"><Logo /></Link>
           <div className="flex items-center justify-end font-medium whitespace-nowrap lg:order-3">
             <Link href="/faq" className={`${link} mr-8 hidden xl:block`}>Questions</Link>
-            <Link href="/track" className={`${link} mr-6 hidden lg:block`}>Track order</Link>
+            <Link href="/track" className={`${link} mr-6 hidden lg:block`}>My orders</Link>
             <Link href="/saved" aria-label={`Saved watches, ${kept}`} className="relative grid size-11 place-items-center max-sm:-mr-1"><Heart on={false} />
               {kept > 0 && <span key={kept} className="bump absolute top-0.5 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-gold-light px-1 text-xs font-semibold text-night tabular-nums">{kept}</span>}
             </Link>
@@ -61,7 +61,7 @@ export function Header() {
           <div className="flex h-18 shrink-0 items-center justify-end"><Close onClick={closeMenu} label="Close menu" /></div>
           <nav aria-label="Menu" className="flex flex-1 flex-col">
             {[["/", "Home"], ["/products", "All watches"], ...CATEGORIES.map((c) => [`/products?category=${c.id}`, c.label])].map(([h, t]) => <Link key={h} href={h} onClick={closeMenu} className="border-b border-white/15 py-4 font-display text-3xl">{t}</Link>)}
-            <div className="mt-auto grid gap-1 pt-10 text-white/80">{[["/saved", "Saved watches"], ["/track", "Track order"], ["/faq", "Common questions"], ["/returns", "Delivery and returns"], ["/contact", "Contact"]].map(([h, t]) => <Link key={h} href={h} onClick={closeMenu} className="py-2">{t}</Link>)}</div>
+            <div className="mt-auto grid gap-1 pt-10 text-white/80">{[["/track", "My orders"], ["/saved", "Saved watches"], ["/faq", "Common questions"], ["/returns", "Delivery and returns"], ["/contact", "Contact"]].map(([h, t]) => <Link key={h} href={h} onClick={closeMenu} className="py-2">{t}</Link>)}</div>
           </nav>
         </div>
       </dialog>

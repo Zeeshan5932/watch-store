@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { buyLink } from "@/lib/cart";
-import { money } from "@/lib/shared";
+import { Price } from "./price";
 
-export type HeroWatch = { id: string; slug: string; name: string; price: number; image: string; thumb: string; color: string };
+export type HeroWatch = { id: string; slug: string; name: string; price: number; was?: number | null; image: string; thumb: string; color: string };
 
 /** One watch at a time. The background is the same photo, blurred, so the whole screen takes the watch's own colour. */
-export function Hero({ watches, pay }: { watches: HeroWatch[]; pay: string }) {
+export function Hero({ watches }: { watches: HeroWatch[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const w = watches[i];
@@ -31,7 +31,7 @@ export function Hero({ watches, pay }: { watches: HeroWatch[]; pay: string }) {
       <div className="relative px-5 pb-5 sm:px-8 lg:px-12 lg:pb-8">
         <h1 className="arrive text-[2.45rem] leading-[1.06] sm:text-6xl xl:text-[5.25rem]"><span className="block">Choose it today.</span> <span className="block">Pay at your door.</span></h1>
         <div key={w.id} className="swap mt-5 flex flex-wrap items-center gap-x-8 gap-y-4 lg:mt-9">
-          <p className="text-lg"><Link href={`/products/${w.slug}`} className="font-semibold underline-offset-4 hover:underline">{w.name}</Link><span className="ml-3 tabular-nums text-white/85">{money(w.price)}</span></p>
+          <p className="text-lg"><Link href={`/products/${w.slug}`} className="font-semibold underline-offset-4 hover:underline">{w.name}</Link><span className="ml-3 text-white/85"><Price p={w} /></span></p>
           <div className="flex w-full gap-3 sm:w-auto">
             <Link href={buyLink(w.id, 1, w.color)} prefetch={false} className="btn-gold flex-1 px-6 sm:px-9">Buy now</Link>
             <Link href="/products" className="btn flex-1 border border-white/50 px-5 hover:border-white sm:px-8">All watches</Link>
@@ -52,7 +52,7 @@ export function Hero({ watches, pay }: { watches: HeroWatch[]; pay: string }) {
             </button>
           </div>
         )}
-        <p className="mt-1 pr-16 text-sm lg:pr-0 text-white/85 lg:mt-6">Pay by {pay}. We call you before we send anything.</p>
+        <p className="mt-1 pr-16 text-sm lg:pr-0 text-white/85 lg:mt-6">Pay by cash on delivery. We call you before we send anything.</p>
       </div>
     </section>
   );

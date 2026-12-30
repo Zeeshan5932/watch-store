@@ -75,12 +75,12 @@ test("shop search, filter and sort", async () => {
   assert.equal((await findProducts({ category: "smart" })).total, 3);
   assert.equal((await findProducts({ q: "steel verdant" })).products[0].slug, "verdant-gold");
   assert.equal((await findProducts({ q: "%" })).total, 0);
-  const r = (await findProducts({ sort: "price-low", min: "17000", max: "30000" })).products.map((p) => p.price);
-  assert.ok(r.length > 1 && r.every((x, i) => x >= 17000 && x <= 30000 && (!i || x >= r[i - 1])));
+  const r = (await findProducts({ sort: "price-low", min: "4300", max: "6000" })).products.map((p) => p.price);
+  assert.ok(r.length > 1 && r.every((x, i) => x >= 4300 && x <= 6000 && (!i || x >= r[i - 1])));
   await findProducts({ sort: "constructor", page: "999", min: "abc" });
 });
 
-const { savePaymentRef, markPaid } = await import("../lib/orders.ts");
+const { markPaid, ordersByTokens } = await import("../lib/orders.ts");
 const { addReview, productReviews } = await import("../lib/reviews.ts");
 const { productBySlug } = await import("../lib/products.ts");
 test("a watch that has colours needs one", async () => {
@@ -99,22 +99,23 @@ test("two colours of one watch share its stock, and a wrong colour is refused", 
   await changeStatus(id, "cancelled");
   assert.equal((await product("linea-38")).stock, 3);
 });
-test("wallet orders: only when set up, one transaction ID per order, no shipping before payment", async () => {
-  const p = await product("aurum-42"), items = [{ id: p.id, qty: 1, color: "Gold" }], pay = { payment: "easypaisa" as const };
-  await assert.rejects(order(items, p.price + 250, pay), /not available/);
+test("every order is cash on delivery, and an old wallet order can still be finished", async () => {
+  const p = await product("aurum-42"), items = [{ id: p.id, qty: 1, color: "Gold" }];
   await query("update settings set easypaisa_number='03001234567'");
-  const a = await order(items, p.price + 250, pay), b = await order(items, p.price + 250, pay), cod = await order(items, p.price + 250);
-  await savePaymentRef(a.token, " 1234 567890 ");
-  await assert.rejects(savePaymentRef(b.token, "1234567890"), /already used/);
-  await assert.rejects(savePaymentRef(b.token, "x"), /transaction ID/);
-  await assert.rejects(savePaymentRef(cod.token, "9876543210"), /no longer/);
-  const id = await idOf(a.order_no);
-  await changeStatus(id, "confirmed");
-  await assert.rejects(changeStatus(id, "shipped"), /payment/);
-  await markPaid(id);
-  await assert.rejects(savePaymentRef(a.token, "5555555555"), /no longer/);
-  await changeStatus(id, "shipped");
-  await query("update settings set easypaisa_number=''");
+  const a = await order(items, p.price + 250, { payment: "easypaisa" }), id = await idOf(a.order_no);
+  assert.equal((await orderById(id))!.order.payment_method, "cod");
+  await assert.rejects(markPaid(id));
+  await query("update orders set payment_method='easypaisa' where id=$1", [id]);
+  await changeStatus(id, "confirmed"); await markPaid(id); await changeStatus(id, "shipped");
+  assert.equal((await orderById(id))!.order.paid, true);
+});
+test("a customer finds all orders of their browser again, with the newest status", async () => {
+  const p = await product("aurum-42"), items = [{ id: p.id, qty: 1, color: "Gold" }];
+  const a = await order(items, p.price + 250), b = await order(items, p.price + 250);
+  await changeStatus(await idOf(a.order_no), "confirmed");
+  const list = await ordersByTokens([a.token, "x".repeat(32), b.token]);
+  assert.deepEqual(list.map((x) => [x.order.order_no, x.order.status, x.items.length]), [[b.order_no, "pending", 1], [a.order_no, "confirmed", 1]]);
+  assert.deepEqual(await ordersByTokens(["x".repeat(32)]), []);
 });
 test("only a buyer whose order was delivered can review, once", async () => {
   const p = await product("halo-white"), phone = "03444444444";

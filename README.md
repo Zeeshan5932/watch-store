@@ -17,13 +17,16 @@ Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` there, save, and restart.
 - **Old drawn samples:** stop the site, run `npm run samples:replace`. It deletes only watches that still show just the first drawn pictures, and adds the photographed ones.
 - **Orders:** call the customer, then Confirm, Shipped, Delivered. Cancel and Returned put the stock back.
 - **Colours:** tick them on the watch's edit page. All colours share one stock number. Under each photo choose the colour it shows; the photo then appears when a customer clicks that colour. Add more colours in `COLORS` in `lib/shared.ts`.
-- **Easypaisa and JazzCash:** save your account number in Settings to turn them on. The customer sends the money, then the transaction ID. Check your own account, then press "Payment received". You cannot mark such an order shipped before that.
+- **Payment:** cash on delivery only.
+- **Discount on one watch:** open the watch and fill in "Sale price". Empty means no discount.
+- **Sale:** on the Sale page set a percentage for all watches or one category, with a first and last day. The shop shows it at the top of every page and ends it by itself. If a watch also has its own sale price, the customer pays the lower one.
+- **My orders:** customers see every order they placed on their device, with its status, on the My orders page. On another device they add it with the order number and mobile number.
 - **Reviews:** only customers with a delivered order can write one. Hide or delete them on the Reviews page.
 - **Home page:** tick "Show it large at the top of the home page" on up to 4 watches. The second photo is used there, so make it a close one.
 - **Common questions and helper:** both use the answers in `lib/faq.ts`. The helper finds watches, answers these questions and checks an order. It follows fixed rules in English and Roman Urdu, costs nothing and never invents an answer.
-- **Staff:** give each colleague their own login on the Staff page. They see only watches, prices and stock (with Sold out and Low stock lists), and can add and change watches if you allow it. Only you, the owner, see orders, customers and settings, and only you can delete a watch. Removing a colleague logs them out at once.
+- **Staff:** give each colleague their own login on the Staff page. For each one you choose what they may open and change: dashboard, watches, orders, customers and reviews. Only you, the owner, mark payments as received, open settings and staff, and delete anything. Removing a colleague logs them out at once.
 - **Photo before sending:** after you confirm an order, open it, send the customer a WhatsApp photo of their watch and press "I sent the photo". Turn the promise off in Settings if you cannot do this for every order.
-- **Settings:** delivery fee, free delivery, WhatsApp number, email, wallet accounts.
+- **Settings:** delivery fee, free delivery, WhatsApp number, email, social media.
 
 ## Your data
 On your computer everything is in the `data` folder. Stop the website, then copy that folder to make a backup.

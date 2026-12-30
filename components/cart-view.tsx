@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { cart, useCartInfo, useReady, watchLink, type CartLine } from "@/lib/cart";
 import { deliveryFee, money, photosFor } from "@/lib/shared";
+import { Price } from "./price";
 import { WatchImage } from "./watch-image";
 
 export function useTotals(only?: CartLine) {
@@ -12,9 +13,10 @@ export function useTotals(only?: CartLine) {
     return { ...l, p, max: (p?.stock ?? 0) - others, colorGone: Boolean(p && (p.colors.length ? !p.colors.includes(l.color) : l.color)) };
   });
   const subtotal = lines.reduce((s, l) => s + (l.p ? l.p.price * l.qty : 0), 0);
+  const saved = lines.reduce((s, l) => s + (l.p?.was ? (l.p.was - l.p.price) * l.qty : 0), 0);
   const fee = c.info ? deliveryFee(subtotal, c.info.settings) : 0;
   const problem = lines.some((l) => !l.p || l.max < l.qty || l.colorGone);
-  return { ...c, lines, subtotal, fee, total: subtotal + fee, problem, loading: lines.length > 0 && !c.fresh };
+  return { ...c, lines, subtotal, saved, fee, total: subtotal + fee, problem, loading: lines.length > 0 && !c.fresh };
 }
 
 export function Quantity({ qty, max, onChange, name }: { qty: number; max: number; onChange: (n: number) => void; name: string }) {
@@ -50,7 +52,7 @@ export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
             <div className="min-w-0 flex-1">
               <div className="flex justify-between gap-3">
                 <Link href={watchLink(p.slug, color)} onClick={onNavigate} className="font-display text-lg leading-snug hover:underline">{p.name}</Link>
-                <span className="whitespace-nowrap tabular-nums">{money(p.price * qty)}</span>
+                <span className="text-right"><Price p={p} n={qty} /></span>
               </div>
               {color && <p className="text-sm text-ink-soft">{color}</p>}
               <div className="mt-3 flex items-center justify-between">
@@ -69,12 +71,13 @@ export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function SumRows({ subtotal, fee, total }: { subtotal: number; fee: number; total: number }) {
+export function SumRows({ subtotal, fee, total, saved = 0 }: { subtotal: number; fee: number; total: number; /** Already taken off the prices. */ saved?: number }) {
   return (
     <dl className="space-y-2 tabular-nums">
       <div className="flex justify-between"><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
       <div className="flex justify-between"><dt>Delivery</dt><dd>{fee ? money(fee) : "Free"}</dd></div>
       <div className="flex justify-between border-t border-line pt-3 text-xl"><dt>Total</dt><dd>{money(total)}</dd></div>
+      {saved > 0 && <div className="flex justify-between text-ok"><dt>You save</dt><dd>{money(saved)}</dd></div>}
     </dl>
   );
 }
@@ -88,7 +91,7 @@ export function CartTotals({ className, onNavigate }: { className?: string; onNa
       {t.problem || t.error || t.loading
         ? <button type="button" disabled className="btn-gold mt-5 w-full">Checkout</button>
         : <Link href="/checkout" onClick={onNavigate} className="btn-gold mt-5 w-full">Checkout</Link>}
-      <p className="mt-3 text-center text-sm text-ink-soft">You choose how to pay on the next page.</p>
+      <p className="mt-3 text-center text-sm text-ink-soft">You pay in cash when your order arrives.</p>
     </div>
   );
 }

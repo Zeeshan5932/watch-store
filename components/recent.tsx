@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { seen, useWatches } from "@/lib/lists";
-import { money, photosFor } from "@/lib/shared";
+import { photosFor } from "@/lib/shared";
+import { Price } from "./price";
 import { WatchImage } from "./watch-image";
 
 /** Remembers this watch and shows the ones looked at before it. */
@@ -16,8 +17,8 @@ export function Recent({ id }: { id: string }) {
       <ul className="no-bar flex snap-x gap-3 overflow-x-auto scroll-px-5 px-5 sm:gap-6 sm:px-8 lg:px-12">
         {watches.map((p) => (
           <li key={p.id} className="w-36 shrink-0 snap-start sm:w-48">
-            <Link href={`/products/${p.slug}`} className="group block"><span className="relative block aspect-[4/5] overflow-hidden bg-mist"><WatchImage src={photosFor(p, p.colors[0] ?? "")[0]} alt="" sizes="192px" className="transition-transform duration-[1400ms] ease-out-soft group-hover:scale-105" /></span>
-              <span className="mt-3 block font-medium underline-offset-4 group-hover:underline">{p.name}</span><span className="block text-ink-soft tabular-nums">{p.stock ? money(p.price) : "Sold out"}</span></Link>
+            <Link href={`/products/${p.slug}`} className="group block"><span className="lit relative isolate block aspect-[4/5] overflow-hidden bg-mist"><WatchImage src={photosFor(p, p.colors[0] ?? "")[0]} alt="" sizes="192px" className="transition-transform duration-[1400ms] ease-out-soft group-hover:scale-105" /></span>
+              <span className="mt-3 block font-medium underline-offset-4 group-hover:underline">{p.name}</span><span className="block text-ink-soft">{p.stock ? <Price p={p} /> : "Sold out"}</span></Link>
           </li>))}
       </ul>
     </section>

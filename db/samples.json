@@ -4,7 +4,7 @@
   "name": "Aurum 42",
   "category": "men",
   "brand": "",
-  "price": 48500,
+  "price": 7600,
   "stock": 6,
   "movement": "Quartz",
   "strap": "Gold-tone steel",
@@ -22,7 +22,7 @@
    "Gold",
    "Silver"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/aurum-42-1.webp": "Gold",
    "/samples/aurum-42-2.webp": "Gold",
    "/samples/aurum-42-1-silver.webp": "Silver",
@@ -34,7 +34,7 @@
   "name": "Rosalind 34",
   "category": "women",
   "brand": "",
-  "price": 36900,
+  "price": 6400,
   "stock": 7,
   "movement": "Quartz",
   "strap": "Rose gold-tone steel",
@@ -53,7 +53,7 @@
    "Rose gold",
    "Silver"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/rosalind-34-1.webp": "Rose gold",
    "/samples/rosalind-34-2.webp": "Rose gold",
    "/samples/rosalind-34-3.webp": "Rose gold",
@@ -66,7 +66,7 @@
   "name": "Calibre Skeleton",
   "category": "sports",
   "brand": "",
-  "price": 54000,
+  "price": 7900,
   "stock": 3,
   "movement": "Automatic",
   "strap": "Black rubber",
@@ -84,7 +84,7 @@
    "Silver",
    "Black"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/calibre-skeleton-1.webp": "Silver",
    "/samples/calibre-skeleton-2.webp": "Silver",
    "/samples/calibre-skeleton-1-black.webp": "Black",
@@ -96,7 +96,7 @@
   "name": "Nocturne Roman",
   "category": "men",
   "brand": "",
-  "price": 32500,
+  "price": 5800,
   "stock": 8,
   "movement": "Quartz",
   "strap": "Black leather",
@@ -111,14 +111,14 @@
   "colors": [
    "Black"
   ],
-  "photo_colors": {}
+  "gift_box": true, "photo_colors": {}
  },
  {
   "slug": "vermilion-30",
   "name": "Vermilion 30",
   "category": "women",
   "brand": "",
-  "price": 28900,
+  "price": 5500,
   "stock": 5,
   "movement": "Quartz",
   "strap": "Red textured leather",
@@ -139,7 +139,7 @@
    "Brown",
    "Black"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/vermilion-30-1.webp": "Red",
    "/samples/vermilion-30-2.webp": "Red",
    "/samples/vermilion-30-1-brown.webp": "Brown",
@@ -153,7 +153,7 @@
   "name": "Aurum Chrono",
   "category": "sports",
   "brand": "",
-  "price": 46500,
+  "price": 7400,
   "stock": 4,
   "movement": "Quartz chronograph",
   "strap": "Gold-tone steel",
@@ -171,7 +171,7 @@
    "Gold",
    "Black"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/aurum-chrono-1.webp": "Gold",
    "/samples/aurum-chrono-2.webp": "Gold",
    "/samples/aurum-chrono-1-black.webp": "Black",
@@ -183,7 +183,7 @@
   "name": "Orbit Smart",
   "category": "smart",
   "brand": "",
-  "price": 38500,
+  "price": 6600,
   "stock": 9,
   "movement": "Smart",
   "strap": "Brown leather",
@@ -201,7 +201,7 @@
    "Brown",
    "Black"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/orbit-smart-1.webp": "Brown",
    "/samples/orbit-smart-2.webp": "Brown",
    "/samples/orbit-smart-1-black.webp": "Black",
@@ -213,7 +213,7 @@
   "name": "Verdant Gold",
   "category": "men",
   "brand": "",
-  "price": 41500,
+  "price": 6900,
   "stock": 5,
   "movement": "Quartz",
   "strap": "Gold-tone steel",
@@ -231,7 +231,7 @@
    "Gold",
    "Silver"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/verdant-gold-1.webp": "Gold",
    "/samples/verdant-gold-2.webp": "Gold",
    "/samples/verdant-gold-1-silver.webp": "Silver",
@@ -243,7 +243,7 @@
   "name": "Linea 38",
   "category": "men",
   "brand": "",
-  "price": 19900,
+  "price": 4500,
   "stock": 12,
   "movement": "Quartz",
   "strap": "Black leather",
@@ -261,7 +261,7 @@
    "Black",
    "Brown"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/linea-38-1.webp": "Black",
    "/samples/linea-38-2.webp": "Black",
    "/samples/linea-38-1-brown.webp": "Brown",
@@ -273,7 +273,7 @@
   "name": "Halo White",
   "category": "smart",
   "brand": "",
-  "price": 24500,
+  "price": 5200,
   "stock": 10,
   "movement": "Smart",
   "strap": "White silicone",
@@ -291,7 +291,7 @@
    "White",
    "Black"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/halo-white-1.webp": "White",
    "/samples/halo-white-2.webp": "White",
    "/samples/halo-white-1-black.webp": "Black",
@@ -303,7 +303,7 @@
   "name": "Taupe 32",
   "category": "women",
   "brand": "",
-  "price": 17500,
+  "price": 4200,
   "stock": 9,
   "movement": "Quartz",
   "strap": "Taupe leather",
@@ -321,7 +321,7 @@
    "Grey",
    "Brown"
   ],
-  "photo_colors": {
+  "gift_box": true, "photo_colors": {
    "/samples/taupe-32-1.webp": "Grey",
    "/samples/taupe-32-2.webp": "Grey",
    "/samples/taupe-32-1-brown.webp": "Brown",
@@ -333,7 +333,7 @@
   "name": "Frame Black",
   "category": "smart",
   "brand": "",
-  "price": 21900,
+  "price": 4900,
   "stock": 0,
   "movement": "Smart",
   "strap": "Black silicone",
@@ -348,6 +348,6 @@
   "colors": [
    "Black"
   ],
-  "photo_colors": {}
+  "gift_box": true, "photo_colors": {}
  }
 ]

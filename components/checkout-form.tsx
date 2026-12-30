@@ -5,8 +5,8 @@ import { useRef, useState, useTransition } from "react";
 import { submitOrder } from "@/app/(shop)/checkout/actions";
 import { cart, useReady, type CartLine } from "@/lib/cart";
 import type { FieldErrors } from "@/lib/orders";
-import { money, PAY_LABEL, type PayMethod } from "@/lib/shared";
 import { SumRows, useTotals } from "./cart-view";
+import { Price } from "./price";
 
 const FIELDS = [
   { name: "name", label: "Full name", autoComplete: "name", max: 80 },
@@ -15,7 +15,7 @@ const FIELDS = [
   { name: "city", label: "City", autoComplete: "address-level2", max: 60 },
 ] as const;
 
-export function CheckoutForm({ methods, only }: { methods: PayMethod[]; only?: CartLine }) {
+export function CheckoutForm({ only }: { only?: CartLine }) {
   const ready = useReady(), t = useTotals(only), router = useRouter();
   const [busy, start] = useTransition();
   const [done, setDone] = useState(false);
@@ -34,7 +34,7 @@ export function CheckoutForm({ methods, only }: { methods: PayMethod[]; only?: C
     key.current ??= newKey();
     start(async () => {
       try {
-        const r = await submitOrder({ name: d.name, phone: d.phone, address: d.address, city: d.city, items: t.items, payment: (d.payment ?? "cod") as PayMethod, expectedTotal: t.total, requestKey: key.current! });
+        const r = await submitOrder({ name: d.name, phone: d.phone, address: d.address, city: d.city, items: t.items, expectedTotal: t.total, requestKey: key.current! });
         if ("token" in r) { setDone(true); if (!only) cart.clear(); router.replace(`/order/${r.token}`); return; }
         key.current = undefined;
         setError(r.error); setBad(r.fields ?? {}); t.reload();
@@ -55,29 +55,19 @@ export function CheckoutForm({ methods, only }: { methods: PayMethod[]; only?: C
             <p id={`${f.name}-help`} className={`mt-1.5 text-sm ${bad[f.name] ? "text-danger" : "text-ink-soft"}`}>{bad[f.name] ?? ("hint" in f ? f.hint : "")}</p>
           </div>
         ))}
-        <fieldset className="pt-3">
-          <legend className="label">How do you want to pay?</legend>
-          <div className="space-y-2">
-            {methods.map((m, i) => (
-              <label key={m} className="flex cursor-pointer items-start gap-3 border border-edge px-4 py-3.5 has-checked:border-ink has-checked:bg-mist">
-                <input type="radio" name="payment" value={m} defaultChecked={i === 0} className="mt-0.5 size-5 accent-gold" />
-                <span><span className="font-medium">{PAY_LABEL[m]}</span><span className="block text-sm text-ink-soft">{m === "cod" ? "Pay the rider when your order arrives." : "You see the account number after you place the order."}</span></span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <p className="border border-edge bg-mist px-4 py-3.5"><span className="font-medium">Cash on delivery</span><span className="block text-sm text-ink-soft">Pay the rider when your order arrives.</span></p>
       </div>
       <div className="self-start bg-mist p-6">
         <h2 className="text-xl">Your order</h2>
         <ul className="my-4 space-y-2 border-b border-line pb-4">
-          {t.lines.map((l) => <li key={`${l.id}|${l.color}`} className="flex justify-between gap-4"><span>{l.p?.name ?? (t.loading ? "Loading…" : "No longer available")}{l.color && `, ${l.color}`} × {l.qty}</span><span className="whitespace-nowrap tabular-nums">{l.p && money(l.p.price * l.qty)}</span></li>)}
+          {t.lines.map((l) => <li key={`${l.id}|${l.color}`} className="flex justify-between gap-4"><span>{l.p?.name ?? (t.loading ? "Loading…" : "No longer available")}{l.color && `, ${l.color}`} × {l.qty}</span><span className="text-right">{l.p && <Price p={l.p} n={l.qty} />}</span></li>)}
         </ul>
         {t.info && <SumRows {...t} />}
         {error && <p className="notice mt-5" role="alert">{error}</p>}
         {t.error && <p className="notice mt-5" role="alert">Your cart could not be loaded. <button type="button" onClick={t.reload} className="font-semibold underline">Try again</button></p>}
         {t.problem && !t.loading && t.info && <p className="notice mt-5">{only ? <>This watch is not available in that number or colour. <Link href="/products" className="font-semibold underline">See all watches</Link></> : <>A watch in your cart has changed. <Link href="/cart" className="font-semibold underline">Check your cart</Link></>}</p>}
         <button className="btn-gold mt-5 w-full" disabled={busy || !t.info || t.problem || t.loading}>{busy ? "Placing order…" : "Place order"}</button>
-        <p className="mt-3 text-sm text-ink-soft">We use your details only for this order. <Link href="/privacy" className="underline underline-offset-4">Privacy</Link></p>
+        <p className="mt-3 text-sm text-ink-soft">We use your details only for your orders with us. <Link href="/privacy" className="underline underline-offset-4">Privacy</Link></p>
       </div>
     </form>
   );

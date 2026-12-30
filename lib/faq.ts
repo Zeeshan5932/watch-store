@@ -1,9 +1,7 @@
-import { money, PAY_LABEL, WALLETS, type Settings } from "./shared.ts";
+import { money, saleText, type Settings } from "./shared.ts";
 
 export type Faq = { q: string; a: string; /** The same answer in Roman Urdu, for the helper. */ ur: string; /** Words that lead the helper to this answer. */ words: string[] };
 
-export const wallets = (s: Settings) => WALLETS.filter((w) => s[`${w}_number`]).map((w) => PAY_LABEL[w]);
-export const payWays = (s: Settings) => ["cash on delivery", ...wallets(s)].join(", ").replace(/, ([^,]*)$/, " or $1");
 export const deliveryText = (s: Settings) =>
   s.delivery_fee ? `Delivery is ${money(s.delivery_fee)} per order${s.free_delivery_over ? `, and free over ${money(s.free_delivery_over)}` : ""}.` : "Delivery is free.";
 
@@ -12,7 +10,6 @@ export const deliveryText = (s: Settings) =>
  * OWNER: change the answers here. Only promise what you really do.
  */
 export function faqs(s: Settings): Faq[] {
-  const w = wallets(s).join(" or "), wUr = wallets(s).join(" ya ");
   return [
     {
       q: "How do I order a watch?",
@@ -22,16 +19,16 @@ export function faqs(s: Settings): Faq[] {
     },
     {
       q: "How can I pay?",
-      a: `Pay the rider in cash when your order arrives.${w ? ` You can also pay before delivery with ${w}.` : ""}`,
-      ur: `Order aane par rider ko cash dein.${wUr ? ` Ya delivery se pehle ${wUr} se pay karein.` : ""}`,
-      words: ["pay", "payment", "cash", "cod", "card", "bank", "paise", "paisay", "adaigi"],
+      a: "Pay the rider in cash when your order arrives. Cash on delivery is the only way to pay, so you never pay before you have your watch.",
+      ur: "Order aane par rider ko cash dein. Sirf cash on delivery hai, is liye watch milne se pehle kuch nahi dena.",
+      words: ["pay", "payment", "cash", "cod", "card", "bank", "paise", "paisay", "adaigi", "easypaisa", "easypaise", "jazzcash", "wallet"],
     },
-    ...(w ? [{
-      q: `How does ${w} payment work?`,
-      a: `Choose ${w} at checkout and place the order. The next page shows our account number and the exact amount. Send the money, then write the transaction ID on that page. We check it and call you.`,
-      ur: `Checkout par ${wUr} chunein aur order karein. Agle page par account number aur raqam likhi hogi. Paise bhej kar transaction ID wahin likh dein. Hum check kar ke call karte hain.`,
-      words: ["easypaisa", "easypaise", "easy", "jazzcash", "jazz", "wallet", "transaction", "trx", "tid"],
-    }] : []),
+    {
+      q: "Is there a sale or discount?",
+      a: s.sale_on ? `Yes. ${s.sale_name || "Our sale"}: ${saleText(s)}. The price you see already includes it.` : "There is no shop-wide sale today. When a watch costs less, its page shows the old price crossed out next to the new one.",
+      ur: s.sale_on ? `Ji. ${s.sale_name || "Sale"}: ${saleText(s)}. Jo qeemat likhi hai us mein discount shamil hai.` : "Aaj koi bari sale nahi. Jis watch ki qeemat kam ho, us par purani qeemat kati hui dikhti hai.",
+      words: ["sale", "discount", "discounts", "offer", "offers", "off", "promo", "voucher", "coupon", "riayat", "raayat"],
+    },
     {
       q: "What does delivery cost?",
       a: `We deliver across Pakistan. ${deliveryText(s)}`,
@@ -40,8 +37,8 @@ export function faqs(s: Settings): Faq[] {
     },
     {
       q: "When will my watch arrive?",
-      a: "We tell you the expected day when we call to confirm your order. After that you can follow it on the Track order page.",
-      ur: "Order confirm karne ki call par hum andazan din bata dete hain. Us ke baad Track order page par dekh sakte hain.",
+      a: "We tell you the expected day when we call to confirm your order. After that you can follow it on the My orders page.",
+      ur: "Order confirm karne ki call par hum andazan din bata dete hain. Us ke baad My orders page par dekh sakte hain.",
       words: ["when", "arrive", "time", "days", "long", "kab", "din", "kitne", "milegi", "pohanchegi", "ayegi", "aayegi"],
     },
     {
@@ -61,6 +58,12 @@ export function faqs(s: Settings): Faq[] {
       a: "Contact us with your order number and we will tell you how to return it.",
       ur: "Order number ke saath hum se rabta karein, hum wapsi ka tareeqa bata denge.",
       words: ["return", "refund", "exchange", "broken", "damaged", "problem", "faulty", "wrong", "wapis", "wapas", "wapsi", "kharab", "toot"],
+    },
+    {
+      q: "Does the watch come in a gift box?",
+      a: "Every watch that says \"gift box\" comes in our black Azvora box with a cushion inside. The last photo of the watch shows the box.",
+      ur: "Jis watch par \"gift box\" likha hai wo hamare black Azvora box mein aati hai, andar cushion ke saath. Watch ki aakhri photo mein box dikhaya gaya hai.",
+      words: ["box", "packing", "packaging", "dabba"],
     },
     {
       q: "Is there a warranty?",

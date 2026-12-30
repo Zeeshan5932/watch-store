@@ -18,16 +18,16 @@ test("budgets are understood, phone numbers are not budgets", () => {
   assert.equal(budget("2 watches"), null);
 });
 test("finds watches by type, budget and colour, only from the shop", async () => {
-  const men = await answer("Men's watches under 40,000");
+  const men = await answer("Men's watches under 6,000");
   assert.ok(men.watches!.length);
   for (const w of men.watches!) {
     const [p] = await query<{ category: string; price: number }>("select category, price from products where slug=$1", [w.slug]);
-    assert.equal(p.category, "men"); assert.ok(p.price <= 40000);
+    assert.equal(p.category, "men"); assert.ok(p.price <= 6000);
   }
   const gold = await answer("mujhe rose gold ghari chahiye");
   assert.match(gold.text, /dekhein/); assert.equal(gold.watches![0].slug, "rosalind-34");
   assert.equal((await answer("watch under 1000")).watches, undefined);
-  assert.match((await answer("price of linea 38?")).text, /Linea 38 is Rs 19,900/);
+  assert.match((await answer("price of linea 38?")).text, /Linea 38 is Rs 4,500/);
 });
 test("answers questions from the FAQ in both languages", async () => {
   const f = faqs(await getSettings());
@@ -40,8 +40,12 @@ test("answers questions from the FAQ in both languages", async () => {
   assert.ok((await answer("what is the weather")).links!.length);
 });
 test("every FAQ question typed as it is gets its own answer", async () => {
-  await query("update settings set easypaisa_number='03001234567'");
   for (const f of faqs(await getSettings())) assert.equal((await answer(f.q)).text, f.a, f.q);
+  assert.match((await answer("easypaisa se pay kar sakta hun?")).text, /cash/);
+  await query("update settings set sale_name='Eid Sale', sale_percent=10, sale_category='women'");
+  assert.match((await answer("any discount?")).text, /Eid Sale: 10% off Women’s watches/);
+  assert.match((await answer("price of rosalind 34")).text, /Rs/);
+  await query("update settings set sale_name='', sale_percent=0, sale_category=''");
 });
 test("order status needs number and phone, and shows no name or address", async () => {
   const [p] = await query<{ id: string; price: number }>("select id, price from products where slug='linea-38'");
@@ -53,4 +57,9 @@ test("order status needs number and phone, and shows no name or address", async 
   assert.match((await answer(`${o.order_no} 03222222222`)).text, /No order matches/);
   assert.match((await answer(o.order_no, { urdu: true })).text, /mobile number likhein/);
   assert.match((await answer("mera order kahan hai")).text, /order number/);
+});
+test("a gift is a watch, a gift box is a question about the box", async () => {
+  assert.match((await answer("Does it come in a gift box?")).text, /black Azvora box/);
+  assert.match((await answer("gift box milega?")).text, /cushion ke saath/);
+  assert.ok((await answer("gift for my wife")).watches!.length);
 });

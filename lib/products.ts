@@ -1,18 +1,20 @@
+import { cache } from "react";
 import { query } from "./db.ts";
+import { NOW_PRICE, PRICED, SALE_ON } from "./prices.ts";
 import { COLORS, isCategory, money, type Product, type Settings } from "./shared.ts";
 
 export const PER_PAGE = 24;
-export type ShopFilters = { q?: string; category?: string; color?: string; min?: string; max?: string; sort?: string; page?: string };
+export type ShopFilters = { q?: string; category?: string; color?: string; min?: string; max?: string; sort?: string; page?: string; /** "1" = only watches with a lower price now */ sale?: string };
 
 const SORT: Record<string, string> = {
   newest: "created_at desc, id",
-  "price-low": "price asc, id",
-  "price-high": "price desc, id",
+  "price-low": `${NOW_PRICE} asc, id`,
+  "price-high": `${NOW_PRICE} desc, id`,
 };
 const amount = (v?: string) => (v && /^\d{1,8}$/.test(v) ? Number(v) : null);
 
 /** A watch with its average rating. The names of staff are blanked, because these rows reach the customer's browser. */
-const CARD = `*, '' as added_by, '' as changed_by, null as changed_at, (select avg(rating)::float8 from reviews r where r.product_id = products.id and r.visible) as rating,
+const CARD = `*, ${PRICED}, '' as added_by, '' as changed_by, null as changed_at, (select avg(rating)::float8 from reviews r where r.product_id = products.id and r.visible) as rating,
   (select count(*)::int from reviews r where r.product_id = products.id and r.visible) as reviews`;
 
 export async function findProducts(f: ShopFilters) {
@@ -23,9 +25,10 @@ export async function findProducts(f: ShopFilters) {
   }
   if (isCategory(f.category)) add((n) => `category = ${n}`, f.category);
   if (COLORS.some((c) => c.name === f.color)) add((n) => `${n} = any(colors)`, f.color);
+  if (f.sale === "1") where.push(`${NOW_PRICE} < price`);
   const min = amount(f.min), max = amount(f.max);
-  if (min !== null) add((n) => `price >= ${n}::int`, min);
-  if (max !== null) add((n) => `price <= ${n}::int`, max);
+  if (min !== null) add((n) => `${NOW_PRICE} >= ${n}::int`, min);
+  if (max !== null) add((n) => `${NOW_PRICE} <= ${n}::int`, max);
   const sql = where.join(" and ");
   const [{ total }] = await query<{ total: number }>(`select count(*)::int as total from products where ${sql}`, params);
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
@@ -44,9 +47,9 @@ export const featuredProducts = (limit: number) =>
 export const categoryCounts = async (): Promise<Record<string, number>> =>
   Object.fromEntries((await query<{ category: string; n: number }>("select category, count(*)::int as n from products where active group by category")).map((r) => [r.category, r.n]));
 
-const BANDS = [[0, 25000], [25001, 40000], [40001, 0]];
+const BANDS = [[0, 5000], [5001, 6500], [6501, 0]];
 export async function priceBands() {
-  const prices = (await query<{ price: number }>("select price from products where active")).map((r) => r.price);
+  const prices = (await query<{ price: number }>(`select ${NOW_PRICE} as price from products where active`)).map((r) => r.price);
   return BANDS.map(([min, max]) => ({
     label: !min ? `Up to ${money(max)}` : max ? `${money(min - 1)} to ${max.toLocaleString("en-US")}` : `Above ${money(min - 1)}`,
     href: `/products?${new URLSearchParams({ ...(min && { min: String(min) }), ...(max && { max: String(max) }) })}`,
@@ -57,6 +60,13 @@ export const productBySlug = async (slug: string) =>
   (await query<Product>(`select ${CARD} from products where slug = $1 and active`, [slug]))[0];
 export const relatedProducts = (p: Product) =>
   query<Product>(`select ${CARD} from products where active and id <> $1 order by (category = $2) desc, created_at desc limit 4`, [p.id, p.category]);
+/** Watches named in this text, the longest name first. */
+export const productsNamedIn = (text: string) =>
+  query<Product>(`select ${CARD} from products where active and position(lower(name) in $1) > 0 order by length(name) desc limit 3`, [text]);
+/** For the sale page in admin. */
+export const onSale = () => query<Product>(`select ${CARD} from products where active and ${NOW_PRICE} < price order by name`);
+export const saleCount = async () => (await query<{ n: number }>(`select count(*)::int as n from products where active and ${NOW_PRICE} < price`))[0].n;
 export const productsById = (ids: string[]) =>
   query<Product>(`select ${CARD} from products where active and id = any($1::uuid[])`, [ids]);
-export const getSettings = async () => (await query<Settings>("select * from settings where id = 1"))[0];
+/** Read once per page, however many parts of the page need it. */
+export const getSettings = cache(async () => (await query<Settings>(`select *, sale_starts::text as sale_starts, sale_ends::text as sale_ends, ${SALE_ON} as sale_on from settings s where id = 1`))[0]);
