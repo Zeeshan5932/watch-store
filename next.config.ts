@@ -16,7 +16,7 @@ const config: NextConfig = {
   images: {
     formats: ["image/webp"],
     qualities: [75, 88],
-    localPatterns: [{ pathname: "/samples/**" }, { pathname: "/uploads/**" }, { pathname: "/photos/**" }],
+    localPatterns: [{ pathname: "/samples/**" }, { pathname: "/uploads/**" }, { pathname: "/photos/**" }, { pathname: "/logo/**" }],
     remotePatterns: supabase ? [{ protocol: "https", hostname: supabase, pathname: "/storage/v1/object/public/**" }] : [],
   },
   headers: async () => [{

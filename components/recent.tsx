@@ -17,7 +17,7 @@ export function Recent({ id }: { id: string }) {
         {watches.map((p) => (
           <li key={p.id} className="w-36 shrink-0 snap-start sm:w-48">
             <Link href={`/products/${p.slug}`} className="group block"><span className="relative block aspect-[4/5] overflow-hidden bg-mist"><WatchImage src={photosFor(p, p.colors[0] ?? "")[0]} alt="" sizes="192px" className="transition-transform duration-[1400ms] ease-out-soft group-hover:scale-105" /></span>
-              <span className="mt-3 block font-medium underline-offset-4 group-hover:underline">{p.name}</span><span className="block text-navy-soft tabular-nums">{p.stock ? money(p.price) : "Sold out"}</span></Link>
+              <span className="mt-3 block font-medium underline-offset-4 group-hover:underline">{p.name}</span><span className="block text-ink-soft tabular-nums">{p.stock ? money(p.price) : "Sold out"}</span></Link>
           </li>))}
       </ul>
     </section>

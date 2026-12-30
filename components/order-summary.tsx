@@ -11,8 +11,8 @@ export function Progress({ status }: { status: OrderStatus }) {
       <div className="relative mx-[12.5%] h-1 rounded bg-line"><div className="fill absolute inset-y-0 left-0 origin-left rounded bg-gold" style={{ width: `${(at / 3) * 100}%` }} /></div>
       <ol className="-mt-2.5 grid grid-cols-4 text-center text-sm">
         {STEPS.map((s, i) => (
-          <li key={s} aria-current={i === at ? "step" : undefined} className={i <= at ? "font-medium" : "text-navy-soft"}>
-            <span className={`relative mx-auto mb-2 block size-4 rounded-full border-2 ${i <= at ? "border-gold bg-gold" : "border-line bg-white"}`} />{STATUS_LABEL[s]}
+          <li key={s} aria-current={i === at ? "step" : undefined} className={i <= at ? "font-medium" : "text-ink-soft"}>
+            <span className={`relative mx-auto mb-2 block size-4 rounded-full border-2 ${i <= at ? "border-gold bg-gold" : "border-line bg-page"}`} />{STATUS_LABEL[s]}
           </li>
         ))}
       </ol>
@@ -26,7 +26,7 @@ export function Items({ order, items }: { order: Pick<Order, "subtotal" | "deliv
         {items.map((i) => <li key={i.id} className="flex justify-between gap-4"><span>{i.product_name}{i.color && `, ${i.color}`} × {i.quantity}{order.status === "delivered" && i.slug && <Link href={`/products/${i.slug}#reviews`} className="block text-sm underline underline-offset-4">Write a review</Link>}</span><span className="whitespace-nowrap tabular-nums">{money(i.price * i.quantity)}</span></li>)}
       </ul>
       <SumRows subtotal={order.subtotal} fee={order.delivery_fee} total={order.total} />
-      <p className="mt-4 flex justify-between gap-4 text-sm text-navy-soft"><span>Payment</span><span>{PAY_LABEL[order.payment_method]}{order.payment_method !== "cod" && (order.paid ? ", received" : ", not received yet")}</span></p>
+      <p className="mt-4 flex justify-between gap-4 text-sm text-ink-soft"><span>Payment</span><span>{PAY_LABEL[order.payment_method]}{order.payment_method !== "cod" && (order.paid ? ", received" : ", not received yet")}</span></p>
     </div>
   );
 }

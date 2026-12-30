@@ -8,6 +8,6 @@ export default function Privacy() {
     ["Why we need it", "We use it to confirm, deliver and support your order. Our delivery partner receives what they need to reach you."],
     ["In your browser", "Your cart is saved on your own device. This website has no advertising trackers."],
     ["Protection from misuse", "We store your internet address for a short time to limit fake orders and repeated tries."],
-    ["Your choices", <>To correct or remove your details, <Link className="link text-navy" href="/contact">contact us</Link>.</>],
+    ["Your choices", <>To correct or remove your details, <Link className="link text-ink" href="/contact">contact us</Link>.</>],
   ]} />;
 }

@@ -14,14 +14,14 @@ export default async function Reviews() {
   return (
     <>
       <h1 className="text-3xl">Reviews</h1>
-      <p className="mt-2 text-navy-soft">Only customers whose order was delivered can write a review.</p>
+      <p className="mt-2 text-ink-soft">Only customers whose order was delivered can write a review.</p>
       {rows.length ? <ul className="mt-6 border-t border-line">{rows.map((r) => (
         <li key={r.id} className="border-b border-line py-5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><Stars value={r.rating} /><Link href={`/admin/products/${r.product_id}`} className="font-medium hover:underline">{r.product}</Link>{!r.visible && <span className="bg-mist px-2 py-1 text-sm">Hidden from shop</span>}</div>
           <p className="mt-2 max-w-prose break-words whitespace-pre-line">{r.body}</p>
-          <p className="mt-2 text-sm text-navy-soft">{r.name}, {formatDate(r.created_at)}, <Link href={`/admin/orders/${r.order_id}`} className="underline underline-offset-4">{r.order_no}</Link></p>
+          <p className="mt-2 text-sm text-ink-soft">{r.name}, {formatDate(r.created_at)}, <Link href={`/admin/orders/${r.order_id}`} className="underline underline-offset-4">{r.order_no}</Link></p>
           <div className="mt-1 -ml-2 flex gap-2"><form action={toggleReview}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="visible" value={String(!r.visible)} /><button className="min-h-11 px-2 underline underline-offset-4">{r.visible ? "Hide" : "Show"}</button></form><DeleteReview id={r.id} name={r.name} /></div>
-        </li>))}</ul> : <p className="py-10 text-navy-soft">No reviews yet.</p>}
+        </li>))}</ul> : <p className="py-10 text-ink-soft">No reviews yet.</p>}
     </>
   );
 }

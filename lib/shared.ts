@@ -1,4 +1,3 @@
-import type { Mark } from "./wrist.ts";
 // Safe to use in both server and browser code.
 export const STORE_NAME = "Azvora Collection";
 export const LOW_STOCK = 3;
@@ -36,7 +35,7 @@ export const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = {
 export type Product = {
   id: string; slug: string; name: string; category: Category; brand: string; movement: string;
   strap: string; dial_size: string; water_resistance: string; warranty: string; description: string;
-  price: number; stock: number; images: string[]; colors: string[]; photo_colors: Record<string, string>; wrist_marks: Record<string, Mark>; added_by: string; changed_by: string; changed_at: string | null; active: boolean; featured: boolean; created_at: Date;
+  price: number; stock: number; images: string[]; colors: string[]; photo_colors: Record<string, string>; added_by: string; changed_by: string; changed_at: string | null; active: boolean; featured: boolean; created_at: Date;
   /** Only filled in for shop lists and the watch page. */
   rating?: number | null; reviews?: number;
 };

@@ -1,12 +1,13 @@
+import Image from "next/image";
 import { STORE_NAME } from "@/lib/shared";
 
-/** The first word large, the rest small below it. */
-export function Logo({ className = "" }: { className?: string }) {
-  const [first, ...rest] = STORE_NAME.split(" ");
+/** The silver logo, cut out of public/logo/original.jpg. It needs a dark background. One line for headers, `full` for the footer. */
+export function Logo({ full }: { full?: boolean }) {
+  if (full) return <Image src="/logo/full.webp" alt={STORE_NAME} width={860} height={640} sizes="224px" className="h-auto w-56" />;
   return (
-    <span className={`inline-flex flex-col items-center font-display leading-none ${className}`}>
-      <span className="font-semibold tracking-tight">{first}</span>{" "}
-      {rest.length > 0 && <span className="mt-[.18em] font-sans text-[.42em] font-medium tracking-[.12em]">{rest.join(" ")}</span>}
+    <span className="flex items-center gap-2 lg:gap-3">
+      <Image src="/logo/mark.webp" alt={STORE_NAME} width={370} height={240} sizes="72px" loading="eager" className="h-7 w-auto lg:h-11" />
+      <Image src="/logo/word.webp" alt="" width={734} height={96} sizes="150px" loading="eager" className="h-3 w-auto lg:h-[1.15rem]" />
     </span>
   );
 }

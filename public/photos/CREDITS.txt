@@ -20,9 +20,3 @@ frame: https://images.unsplash.com/photo-1696688713460-de12ac76ebc6
 move: https://images.unsplash.com/photo-1731446451174-f03dedf514ff
 suit: https://images.unsplash.com/photo-1472417583565-62e7bdeda490
 taupe: https://images.unsplash.com/photo-1524592094714-0f0654e20314
-
-Photos for "See it on your wrist" (the watches the people wore were removed, the shop places its own):
-wear-man: https://images.unsplash.com/photo-1689218742414-ddd3e7a622f1
-wear-woman: https://images.unsplash.com/photo-1581065178047-8ee15951ede6
-wrist-man: https://images.unsplash.com/photo-1556848524-ca688a4c7f65
-wrist-woman: https://images.unsplash.com/photo-1602682760712-1416b2591939

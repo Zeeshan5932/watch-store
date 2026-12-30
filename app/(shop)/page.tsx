@@ -27,9 +27,9 @@ export default async function Home() {
         <h2 className={`${side} ${h2}`}>Shop by collection</h2>
         <div className="mt-8 grid gap-1 lg:mt-14 lg:grid-cols-12">
           {TILES.map(([c, at, wide]) => (
-            <Link key={c} href={`/products?category=${c}`} className={`group relative block h-72 overflow-hidden bg-navy-deep text-white sm:h-96 lg:h-[34rem] ${wide}`}>
+            <Link key={c} href={`/products?category=${c}`} className={`group relative block h-72 overflow-hidden bg-night text-white sm:h-96 lg:h-[34rem] ${wide}`}>
               <Image src={`/photos/${c}.webp`} alt="" fill quality={88} sizes="(min-width: 1024px) 60vw, 100vw" className={`object-cover transition-transform duration-[1800ms] ease-out-soft motion-safe:group-hover:scale-105 ${at}`} />
-              <span className="absolute inset-0 bg-linear-to-t from-navy-deep/85 via-navy-deep/10 to-transparent" />
+              <span className="absolute inset-0 bg-linear-to-t from-night/85 via-night/10 to-transparent" />
               <span className={`absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-4 pb-6 lg:pb-10 ${side}`}><span className="font-display text-[1.65rem] whitespace-nowrap underline decoration-transparent decoration-1 underline-offset-8 transition-colors duration-300 group-hover:decoration-white sm:text-4xl lg:text-5xl">{collectionName(c)}</span><span className="whitespace-nowrap text-white/85">{many(counts[c] ?? 0)}</span></span>
             </Link>
           ))}
@@ -59,13 +59,13 @@ export default async function Home() {
       {bands.length > 1 && (
         <section className={`${side} grid gap-8 py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-36`}>
           <h2 className={h2}>Start with your budget</h2>
-          <div className="border-t border-navy/25">{bands.map((b) => (
-            <Link key={b.label} href={b.href} className="group flex items-baseline justify-between gap-5 border-b border-navy/25 py-6 lg:py-8"><span className="font-display text-2xl underline-offset-8 group-hover:underline group-hover:decoration-1 sm:text-4xl">{b.label}</span><span className="whitespace-nowrap text-navy-soft">{many(b.count)}</span></Link>))}
+          <div className="border-t border-ink/25">{bands.map((b) => (
+            <Link key={b.label} href={b.href} className="group flex items-baseline justify-between gap-5 border-b border-ink/25 py-6 lg:py-8"><span className="font-display text-2xl underline-offset-8 group-hover:underline group-hover:decoration-1 sm:text-4xl">{b.label}</span><span className="whitespace-nowrap text-ink-soft">{many(b.count)}</span></Link>))}
           </div>
         </section>
       )}
 
-      <section className="bg-navy text-white">
+      <section className="bg-band text-white">
         <div className="lg:grid lg:grid-cols-2">
           <div className="relative aspect-[4/3] lg:aspect-auto"><Image src="/photos/rose.webp" alt="Rose gold watch in window light" fill quality={88} sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" /></div>
           <div className={`${side} py-16 lg:px-20 lg:py-28`}>
@@ -83,13 +83,13 @@ export default async function Home() {
         <section className={`${side} pt-20 lg:pt-32`}>
           <h2 className={h2}>From people who bought</h2>
           <ul className="mt-10 grid gap-8 lg:grid-cols-3 lg:gap-12">{reviews.map((r) => (
-            <li key={r.id} className="border-t border-navy pt-6"><Stars value={r.rating} /><p className="mt-3 line-clamp-5 text-lg break-words">{r.body}</p><p className="mt-4 text-navy-soft">{r.name}, <Link href={`/products/${r.slug}#reviews`} className="underline underline-offset-4">{r.product}</Link></p></li>))}
+            <li key={r.id} className="border-t border-ink pt-6"><Stars value={r.rating} /><p className="mt-3 line-clamp-5 text-lg break-words">{r.body}</p><p className="mt-4 text-ink-soft">{r.name}, <Link href={`/products/${r.slug}#reviews`} className="underline underline-offset-4">{r.product}</Link></p></li>))}
           </ul>
         </section>
       )}
 
       <section className={`${side} grid gap-8 py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-20 lg:py-32`}>
-        <div><h2 className={h2}>Before you order</h2><div className="mt-7 flex flex-wrap gap-3"><OpenHelper className="btn-navy">Ask the helper</OpenHelper><Link href="/faq" className="btn-line">All questions</Link></div></div>
+        <div><h2 className={h2}>Before you order</h2><div className="mt-7 flex flex-wrap gap-3"><OpenHelper className="btn-gold">Ask the helper</OpenHelper><Link href="/faq" className="btn-line">All questions</Link></div></div>
         <FaqList items={faqs(s).slice(0, 5)} />
       </section>
     </>

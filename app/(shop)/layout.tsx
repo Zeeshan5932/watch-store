@@ -13,14 +13,14 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   const a = "inline-block py-1.5 text-white/80 underline-offset-4 hover:text-white hover:underline";
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only z-50 bg-white p-3 text-navy focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
+      <a href="#main" className="sr-only z-50 bg-page p-3 text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
       <Header />
       <main id="main" className="flex-1">{children}</main>
       <Helper />
-      <footer className="bg-navy-deep text-white">
+      <footer className="border-t border-line bg-night text-white">
         <div className="grid gap-12 px-5 py-20 lg:py-28 sm:grid-cols-[2fr_1fr_1fr] sm:px-8 lg:px-12">
           <div className="max-w-sm">
-            <p><Logo className="text-6xl" /></p>
+            <p><Logo full /></p>
             <p className="mt-6 text-white/80">Watches delivered across Pakistan. We call to confirm every order. Pay by {payWays(s)}.</p>
             {s.whatsapp && <a className="btn-gold mt-6" href={whatsappLink(s.whatsapp, "Hello, I have a question about a watch.")} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>}
           </div>

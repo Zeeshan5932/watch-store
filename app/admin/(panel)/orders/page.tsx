@@ -16,7 +16,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
     query<{ status: OrderStatus; n: number }>("select status, count(*)::int as n from orders group by status"),
     getSettings(),
   ]);
-  const tab = (s: OrderStatus | null) => <Link key={s ?? "all"} href={s ? `/admin/orders?status=${s}` : "/admin/orders"} aria-current={s === status ? "page" : undefined} className="border-b-2 border-transparent py-3 whitespace-nowrap aria-[current]:border-gold aria-[current]:font-medium">{s ? STATUS_LABEL[s] : "All"} <span className="text-sm text-navy-soft tabular-nums">{s ? counts.find((c) => c.status === s)?.n ?? 0 : counts.reduce((a, c) => a + c.n, 0)}</span></Link>;
+  const tab = (s: OrderStatus | null) => <Link key={s ?? "all"} href={s ? `/admin/orders?status=${s}` : "/admin/orders"} aria-current={s === status ? "page" : undefined} className="border-b-2 border-transparent py-3 whitespace-nowrap aria-[current]:border-gold aria-[current]:font-medium">{s ? STATUS_LABEL[s] : "All"} <span className="text-sm text-ink-soft tabular-nums">{s ? counts.find((c) => c.status === s)?.n ?? 0 : counts.reduce((a, c) => a + c.n, 0)}</span></Link>;
   const link = (p: number) => `/admin/orders?${new URLSearchParams({ ...(status && { status }), page: String(p) })}`;
   return (
     <>

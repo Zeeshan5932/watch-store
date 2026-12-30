@@ -41,22 +41,22 @@ export function Header() {
           <button type="button" onClick={() => menu.current?.showModal()} aria-label="Open menu" className="-ml-3 grid size-12 place-items-center lg:hidden">
             <svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M3 9.5h20M3 16.5h20" /></svg>
           </button>
-          <Link href="/" className="py-2 lg:order-1"><Logo className="text-[1.75rem] lg:text-[2rem]" /></Link>
+          <Link href="/" className="py-2 lg:order-1"><Logo /></Link>
           <div className="flex items-center justify-end font-medium whitespace-nowrap lg:order-3">
             <Link href="/faq" className={`${link} mr-8 hidden xl:block`}>Questions</Link>
             <Link href="/track" className={`${link} mr-6 hidden lg:block`}>Track order</Link>
             <Link href="/saved" aria-label={`Saved watches, ${kept}`} className="relative grid size-11 place-items-center max-sm:-mr-1"><Heart on={false} />
-              {kept > 0 && <span key={kept} className="bump absolute top-0.5 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-gold-light px-1 text-xs font-semibold text-navy-deep tabular-nums">{kept}</span>}
+              {kept > 0 && <span key={kept} className="bump absolute top-0.5 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-gold-light px-1 text-xs font-semibold text-night tabular-nums">{kept}</span>}
             </Link>
             <button type="button" onClick={() => bag.current?.showModal()} aria-label={`Open cart, ${count} item${count === 1 ? "" : "s"}`} className="relative -mr-3 grid size-12 place-items-center">
               <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden><path d="M5 8h14l1 12.5H4L5 8Z" /><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3" strokeLinecap="round" /></svg>
-              {count > 0 && <span key={count} className="bump absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold-light px-1 text-xs font-semibold text-navy-deep tabular-nums">{count}</span>}
+              {count > 0 && <span key={count} className="bump absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold-light px-1 text-xs font-semibold text-night tabular-nums">{count}</span>}
             </button>
           </div>
         </div>
       </header>
 
-      <dialog ref={menu} aria-label="Menu" onClick={(e) => { if (e.target === e.currentTarget) closeMenu(); }} className="drawer drawer-left fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-full max-w-md bg-navy text-white">
+      <dialog ref={menu} aria-label="Menu" onClick={(e) => { if (e.target === e.currentTarget) closeMenu(); }} className="drawer drawer-left fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-full max-w-md bg-band text-white">
         <div className="flex h-full flex-col overflow-y-auto px-6 pb-10">
           <div className="flex h-18 shrink-0 items-center justify-end"><Close onClick={closeMenu} label="Close menu" /></div>
           <nav aria-label="Menu" className="flex flex-1 flex-col">
@@ -67,7 +67,7 @@ export function Header() {
       </dialog>
 
       <dialog ref={bag} aria-labelledby="cart-title" onClick={(e) => { if (e.target === e.currentTarget) closeBag(); }}
-        className="drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-lg overflow-hidden bg-white text-navy">
+        className="drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-lg overflow-hidden bg-page text-ink">
         <div className="flex h-full flex-col">
           <div className="flex h-18 shrink-0 items-center justify-between border-b border-line px-6 sm:px-8"><h2 id="cart-title" className="text-2xl">Your cart</h2><Close onClick={closeBag} label="Close cart" /></div>
           <div className="flex-1 overflow-y-auto px-6 sm:px-8"><CartLines onNavigate={closeBag} /></div>

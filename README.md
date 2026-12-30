@@ -17,7 +17,6 @@ Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` there, save, and restart.
 - **Old drawn samples:** stop the site, run `npm run samples:replace`. It deletes only watches that still show just the first drawn pictures, and adds the photographed ones.
 - **Orders:** call the customer, then Confirm, Shipped, Delivered. Cancel and Returned put the stock back.
 - **Colours:** tick them on the watch's edit page. All colours share one stock number. Under each photo choose the colour it shows; the photo then appears when a customer clicks that colour. Add more colours in `COLORS` in `lib/shared.ts`.
-- **See it on your wrist:** write the size with "mm" (like 42 mm), then press "Set for wrist" under one photo per colour. Drag the watch into the green line and save. Photos taken straight from above, with the strap flat, work best. Without this the shop draws a simple watch. The people are free-licence stock photos (`public/photos/CREDITS.txt`).
 - **Easypaisa and JazzCash:** save your account number in Settings to turn them on. The customer sends the money, then the transaction ID. Check your own account, then press "Payment received". You cannot mark such an order shipped before that.
 - **Reviews:** only customers with a delivered order can write one. Hide or delete them on the Reviews page.
 - **Home page:** tick "Show it large at the top of the home page" on up to 4 watches. The second photo is used there, so make it a close one.

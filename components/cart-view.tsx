@@ -30,17 +30,17 @@ export function Quantity({ qty, max, onChange, name }: { qty: number; max: numbe
 
 export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
   const ready = useReady(), t = useTotals();
-  if (!ready) return <p className="py-10 text-navy-soft">Loading your cart…</p>;
+  if (!ready) return <p className="py-10 text-ink-soft">Loading your cart…</p>;
   if (!t.lines.length) {
     return (
       <div className="py-12">
         <p className="mb-5 text-lg">Your cart is empty.</p>
-        <Link href="/products" onClick={onNavigate} className="btn-navy">See all watches</Link>
+        <Link href="/products" onClick={onNavigate} className="btn-gold">See all watches</Link>
       </div>
     );
   }
   if (t.error) return <p className="notice my-6">Your cart could not be loaded. <button type="button" className="font-semibold underline" onClick={t.reload}>Try again</button></p>;
-  if (t.loading && !t.info) return <p className="py-10 text-navy-soft">Loading your cart…</p>;
+  if (t.loading && !t.info) return <p className="py-10 text-ink-soft">Loading your cart…</p>;
   return (
     <ul className="divide-y divide-line">
       {t.lines.map(({ id, qty, color, max, colorGone, p }) => (
@@ -52,7 +52,7 @@ export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
                 <Link href={watchLink(p.slug, color)} onClick={onNavigate} className="font-display text-lg leading-snug hover:underline">{p.name}</Link>
                 <span className="whitespace-nowrap tabular-nums">{money(p.price * qty)}</span>
               </div>
-              {color && <p className="text-sm text-navy-soft">{color}</p>}
+              {color && <p className="text-sm text-ink-soft">{color}</p>}
               <div className="mt-3 flex items-center justify-between">
                 <Quantity name={p.name} qty={qty} max={max} onChange={(n) => cart.set(id, color, Math.max(1, Math.min(n, max)))} />
                 <button type="button" onClick={() => cart.remove(id, color)} className="min-h-11 px-2 text-sm underline underline-offset-4 hover:text-danger" aria-label={`Remove ${p.name}`}>Remove</button>
@@ -86,9 +86,9 @@ export function CartTotals({ className, onNavigate }: { className?: string; onNa
     <div className={className}>
       <SumRows {...t} />
       {t.problem || t.error || t.loading
-        ? <button type="button" disabled className="btn-navy mt-5 w-full">Checkout</button>
-        : <Link href="/checkout" onClick={onNavigate} className="btn-navy mt-5 w-full">Checkout</Link>}
-      <p className="mt-3 text-center text-sm text-navy-soft">You choose how to pay on the next page.</p>
+        ? <button type="button" disabled className="btn-gold mt-5 w-full">Checkout</button>
+        : <Link href="/checkout" onClick={onNavigate} className="btn-gold mt-5 w-full">Checkout</Link>}
+      <p className="mt-3 text-center text-sm text-ink-soft">You choose how to pay on the next page.</p>
     </div>
   );
 }

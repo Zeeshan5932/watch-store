@@ -24,12 +24,12 @@ export function ProductCard({ p, priority, first }: { p: Product; priority?: boo
               </span>
             )}
             <span aria-hidden className="glint glint-hover" />
-            {p.stock <= LOW_STOCK && <span className={`absolute top-3 left-3 bg-white px-2.5 py-1 text-sm font-medium`}>{p.stock ? `Only ${p.stock} left` : "Sold out"}</span>}
+            {p.stock <= LOW_STOCK && <span className={`absolute top-3 left-3 bg-page px-2.5 py-1 text-sm font-medium`}>{p.stock ? `Only ${p.stock} left` : "Sold out"}</span>}
           </div>
         </ViewTransition>
         <div className="pt-4 lg:pt-5">
           <div className="lg:flex lg:items-baseline lg:justify-between lg:gap-4"><h3 className="font-sans text-lg leading-snug font-medium tracking-normal underline-offset-4 group-hover:underline">{p.name}</h3><p className="whitespace-nowrap tabular-nums max-lg:mt-0.5">{money(p.price)}</p></div>
-          <p className="mt-0.5 text-sm text-navy-soft">{categoryLabel(p.category)}{p.movement && `, ${p.movement.toLowerCase()}`}</p>
+          <p className="mt-0.5 text-sm text-ink-soft">{categoryLabel(p.category)}{p.movement && `, ${p.movement.toLowerCase()}`}</p>
           {p.reviews ? <p className="mt-1"><Stars value={p.rating ?? 0} count={p.reviews} /></p> : null}
         </div>
       </Link>

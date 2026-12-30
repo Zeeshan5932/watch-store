@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: { default: `${STORE_NAME}: watches with cash on delivery in Pakistan`, template: `%s | ${STORE_NAME}` },
   description: "Men's, women's, smart and sports watches, delivered across Pakistan. Choose online and pay at your door.",
 };
-export const viewport: Viewport = { themeColor: "#13213d" };
+export const viewport: Viewport = { themeColor: "#0c0c0d" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

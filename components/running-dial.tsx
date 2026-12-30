@@ -15,11 +15,11 @@ function Face({ kind, live }: { kind: "automatic" | "quartz"; live: boolean }) {
   return (
     <svg viewBox="-50 -50 100 100" aria-hidden className="size-24 shrink-0 sm:size-28">
       <defs><linearGradient id={`rim-${kind}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={gold ? "#f4deb0" : "#f3f5f8"} /><stop offset=".5" stopColor={gold ? "#8d6528" : "#767e8c"} /><stop offset="1" stopColor={gold ? "#e2bd7c" : "#cfd4dc"} /></linearGradient>
-        <radialGradient id={`dial-${kind}`} cx=".35" cy=".3" r=".9"><stop offset="0" stopColor="#25365c" /><stop offset="1" stopColor="#070d1c" /></radialGradient></defs>
+        <radialGradient id={`dial-${kind}`} cx=".35" cy=".3" r=".9"><stop offset="0" stopColor="#2f2b24" /><stop offset="1" stopColor="#070707" /></radialGradient></defs>
       <circle r="49" fill={`url(#rim-${kind})`} /><circle r="43.5" fill={`url(#dial-${kind})`} />
       {Array.from({ length: 12 }, (_, i) => <path key={i} d={i % 3 ? "M0-39V-35" : "M0-39V-31"} transform={`rotate(${i * 30})`} stroke="#fff" strokeWidth={i % 3 ? 1 : 2.2} />)}
       <g stroke="#fff" strokeLinecap="round"><path d="M0 5V-20" strokeWidth="3" className="hand" style={hand(43200)} /><path d="M0 6V-31" strokeWidth="2" className="hand" style={hand(3600)} /></g>
-      <path d="M0 10V-35" stroke="#ecd09a" strokeWidth="1" className={`hand ${gold ? "hand-sweep" : "hand-tick"}`} style={hand(60)} /><circle r="2.2" fill="#ecd09a" />
+      <path d="M0 10V-35" stroke="#e2c27d" strokeWidth="1" className={`hand ${gold ? "hand-sweep" : "hand-tick"}`} style={hand(60)} /><circle r="2.2" fill="#e2c27d" />
     </svg>
   );
 }

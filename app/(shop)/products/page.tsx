@@ -20,9 +20,9 @@ export default async function Shop(props: Props) {
   const link = (page: number) => `/products?${new URLSearchParams({ ...(Object.fromEntries(Object.entries(f).filter(([, v]) => v)) as Record<string, string>), page: String(page) })}`;
   return (
     <div>
-      <div className="relative flex h-72 items-end overflow-hidden bg-navy-deep text-white sm:h-96 lg:h-[30rem]">
+      <div className="relative flex h-72 items-end overflow-hidden bg-night text-white sm:h-96 lg:h-[30rem]">
         <Image key={photo} src={`/photos/${photo}.webp`} alt="" fill preload quality={88} sizes="100vw" style={{ objectPosition: at }} className="settle object-cover" />
-        <div className="absolute inset-0 bg-linear-to-t from-navy-deep/90 via-navy-deep/25 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-night/90 via-night/25 to-transparent" />
         <h1 className="arrive relative px-5 pb-8 text-5xl sm:px-8 sm:text-6xl lg:px-12 lg:pb-12 lg:text-8xl">{heading(f)}</h1>
       </div>
       <ShopFilters key={JSON.stringify(f)} f={f} total={r.total} />

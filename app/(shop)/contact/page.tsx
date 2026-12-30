@@ -8,10 +8,10 @@ export default async function Contact() {
   return (
     <div className="mx-auto max-w-2xl px-5 pt-32 pb-24 sm:pt-36">
       <h1 className="text-4xl sm:text-5xl">Contact us</h1>
-      <p className="mt-5 text-lg text-navy-soft">Have your order number ready if your question is about an order.</p>
+      <p className="mt-5 text-lg text-ink-soft">Have your order number ready if your question is about an order.</p>
       <div className="mt-8 flex flex-wrap gap-3">
         <OpenHelper className="btn-gold">Ask the helper</OpenHelper>
-        {s.whatsapp && <a className="btn-navy" href={whatsappLink(s.whatsapp, "Hello, I have a question.")} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>}
+        {s.whatsapp && <a className="btn-gold" href={whatsappLink(s.whatsapp, "Hello, I have a question.")} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>}
         {s.whatsapp && <a className="btn-line" href={`tel:${s.whatsapp}`}>Call {s.whatsapp}</a>}
         {s.email && <a className="btn-line" href={`mailto:${s.email}`}>{s.email}</a>}
       </div>

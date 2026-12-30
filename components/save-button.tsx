@@ -9,7 +9,7 @@ export function SaveButton({ id, name, text }: { id: string; name: string; text?
   const on = saved.use().includes(id), [touched, setTouched] = useState(false);
   return (
     <button type="button" aria-pressed={on} aria-label={`Save ${name}`} onClick={() => { setTouched(true); saved.toggle(id); }}
-      className={text ? "btn-line flex-1 px-4" : "absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-white/90 text-navy transition-colors hover:bg-white"}>
+      className={text ? "btn-line flex-1 px-4" : "absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-night/70 text-white transition-colors hover:bg-night"}>
       <span key={String(on)} className={`relative ${on ? "text-danger" : ""} ${on && touched ? "beat" : ""}`}><Heart on={on} size={text ? 22 : 21} /></span>
       {text && (on ? "Saved" : "Save")}
     </button>

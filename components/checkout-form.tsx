@@ -23,8 +23,8 @@ export function CheckoutForm({ methods, only }: { methods: PayMethod[]; only?: C
   const [bad, setBad] = useState<FieldErrors>({});
   const key = useRef<string>(undefined);
 
-  if (!ready || done) return <p className="py-10 text-navy-soft" role="status">{done ? "Order placed. Opening your order…" : "Loading your cart…"}</p>;
-  if (!t.lines.length) return <div className="py-10"><p className="mb-5 text-lg">Your cart is empty, so there is nothing to check out.</p><Link href="/products" className="btn-navy">See all watches</Link></div>;
+  if (!ready || done) return <p className="py-10 text-ink-soft" role="status">{done ? "Order placed. Opening your order…" : "Loading your cart…"}</p>;
+  if (!t.lines.length) return <div className="py-10"><p className="mb-5 text-lg">Your cart is empty, so there is nothing to check out.</p><Link href="/products" className="btn-gold">See all watches</Link></div>;
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -52,16 +52,16 @@ export function CheckoutForm({ methods, only }: { methods: PayMethod[]; only?: C
             <label className="label" htmlFor={f.name}>{f.label}</label>
             <input id={f.name} name={f.name} className="field" type={"type" in f ? f.type : "text"} autoComplete={f.autoComplete} placeholder={"placeholder" in f ? f.placeholder : undefined}
               maxLength={f.max} required aria-invalid={Boolean(bad[f.name])} aria-describedby={`${f.name}-help`} onChange={() => bad[f.name] && setBad({ ...bad, [f.name]: undefined })} />
-            <p id={`${f.name}-help`} className={`mt-1.5 text-sm ${bad[f.name] ? "text-danger" : "text-navy-soft"}`}>{bad[f.name] ?? ("hint" in f ? f.hint : "")}</p>
+            <p id={`${f.name}-help`} className={`mt-1.5 text-sm ${bad[f.name] ? "text-danger" : "text-ink-soft"}`}>{bad[f.name] ?? ("hint" in f ? f.hint : "")}</p>
           </div>
         ))}
         <fieldset className="pt-3">
           <legend className="label">How do you want to pay?</legend>
           <div className="space-y-2">
             {methods.map((m, i) => (
-              <label key={m} className="flex cursor-pointer items-start gap-3 border border-[#8b94a7] px-4 py-3.5 has-checked:border-navy has-checked:bg-mist">
-                <input type="radio" name="payment" value={m} defaultChecked={i === 0} className="mt-0.5 size-5 accent-navy" />
-                <span><span className="font-medium">{PAY_LABEL[m]}</span><span className="block text-sm text-navy-soft">{m === "cod" ? "Pay the rider when your order arrives." : "You see the account number after you place the order."}</span></span>
+              <label key={m} className="flex cursor-pointer items-start gap-3 border border-edge px-4 py-3.5 has-checked:border-ink has-checked:bg-mist">
+                <input type="radio" name="payment" value={m} defaultChecked={i === 0} className="mt-0.5 size-5 accent-gold" />
+                <span><span className="font-medium">{PAY_LABEL[m]}</span><span className="block text-sm text-ink-soft">{m === "cod" ? "Pay the rider when your order arrives." : "You see the account number after you place the order."}</span></span>
               </label>
             ))}
           </div>
@@ -76,8 +76,8 @@ export function CheckoutForm({ methods, only }: { methods: PayMethod[]; only?: C
         {error && <p className="notice mt-5" role="alert">{error}</p>}
         {t.error && <p className="notice mt-5" role="alert">Your cart could not be loaded. <button type="button" onClick={t.reload} className="font-semibold underline">Try again</button></p>}
         {t.problem && !t.loading && t.info && <p className="notice mt-5">{only ? <>This watch is not available in that number or colour. <Link href="/products" className="font-semibold underline">See all watches</Link></> : <>A watch in your cart has changed. <Link href="/cart" className="font-semibold underline">Check your cart</Link></>}</p>}
-        <button className="btn-navy mt-5 w-full" disabled={busy || !t.info || t.problem || t.loading}>{busy ? "Placing order…" : "Place order"}</button>
-        <p className="mt-3 text-sm text-navy-soft">We use your details only for this order. <Link href="/privacy" className="underline underline-offset-4">Privacy</Link></p>
+        <button className="btn-gold mt-5 w-full" disabled={busy || !t.info || t.problem || t.loading}>{busy ? "Placing order…" : "Place order"}</button>
+        <p className="mt-3 text-sm text-ink-soft">We use your details only for this order. <Link href="/privacy" className="underline underline-offset-4">Privacy</Link></p>
       </div>
     </form>
   );

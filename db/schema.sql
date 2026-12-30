@@ -125,5 +125,5 @@ alter table products add column if not exists changed_at timestamptz;
 alter table settings add column if not exists photo_promise boolean not null default true;
 alter table orders add column if not exists photo_sent_at timestamptz;
 
--- Where the watch is in a photo, for "See it on your wrist": {"/uploads/x.webp": {x, y, r, turn, tall, band}}. See lib/wrist.ts.
+-- Not used any more: the "See it on your wrist" view was removed. Kept so that saved positions are not lost.
 alter table products add column if not exists wrist_marks jsonb not null default '{}';
