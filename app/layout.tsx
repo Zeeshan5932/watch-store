@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   description: "Men's, women's, smart and sports watches, delivered across Pakistan. Choose online and pay at your door.",
   appleWebApp: { capable: true, title: "Azvora", statusBarStyle: "black" },
 };
-export const viewport: Viewport = { themeColor: "#0c0c0d" };
+export const viewport: Viewport = { themeColor: "#0a1a33" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

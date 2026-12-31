@@ -23,8 +23,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <main id="main" className="flex-1">{children}</main>
       <Helper under={under} />
       <StartOffline />
-      <footer className="border-t border-silver/35 bg-night text-white">
-        <div className="grid gap-12 px-5 py-20 lg:py-28 sm:grid-cols-[2fr_1fr_1fr] sm:px-8 lg:px-12">
+      <footer className="bg-night text-white">
+        <div className="grid gap-12 px-5 py-16 lg:py-20 sm:grid-cols-[2fr_1fr_1fr] sm:px-8 lg:px-12">
           <div className="max-w-sm">
             <p><Logo full /></p>
             <p className="mt-6 text-white/80">Watches delivered across Pakistan. We call to confirm every order. Pay by cash on delivery.</p>

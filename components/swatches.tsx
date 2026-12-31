@@ -7,7 +7,7 @@ export function Swatches({ colors, value, onChange, name, small }: { colors: str
       {colors.map((c) => (
         <button key={c} type="button" aria-label={c} title={c} aria-pressed={value === c} onClick={() => onChange(c)} className={`group/s grid place-items-center ${small ? "size-9" : "size-11"}`}>
           <span className={`grid place-items-center rounded-full border border-transparent group-aria-pressed/s:border-gold ${small ? "size-6" : "size-9"}`}>
-            <span className={`rounded-full border border-white/40 ${small ? "size-4" : "size-7"}`} style={{ background: colorHex(c) }} />
+            <span className={`rounded-full border border-black/20 ${small ? "size-4" : "size-7"}`} style={{ background: colorHex(c) }} />
           </span>
         </button>
       ))}

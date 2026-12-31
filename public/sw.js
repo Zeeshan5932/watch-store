@@ -1,7 +1,7 @@
 // Shows /offline.html when a shop page is opened without internet. Nothing else is stored:
 // prices, stock and orders must always come from the server.
 // After changing offline.html or its icon, raise the number, so that phones fetch them again.
-const CACHE = "azvora-offline-1", FILES = ["/offline.html", "/app/icon-192.png"];
+const CACHE = "azvora-offline-2", FILES = ["/offline.html", "/app/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));

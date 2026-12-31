@@ -11,10 +11,10 @@ export function Gallery({ p }: { p: Pick<Product, "name" | "slug" | "images" | "
   // A new colour starts at its first photo.
   useEffect(() => { box.current?.scrollTo({ left: 0, behavior: "instant" }); }, [color]);
   const show = (i: number) => { const b = box.current; b?.scrollTo({ left: i * b.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); };
-  const small = "lit relative isolate size-16 shrink-0 overflow-hidden bg-mist outline-offset-2 aria-[current]:outline-2 aria-[current]:outline-gold sm:size-20";
+  const small = "lit relative isolate size-16 shrink-0 overflow-hidden rounded-lg bg-mist outline-offset-2 aria-[current]:outline-2 aria-[current]:outline-gold sm:size-20";
   return (
     <div>
-      <div ref={box} onScroll={(e) => { const b = e.currentTarget; setAt(Math.round(b.scrollLeft / Math.max(1, b.clientWidth))); }} className="no-bar flex snap-x snap-mandatory overflow-x-auto bg-mist">
+      <div ref={box} onScroll={(e) => { const b = e.currentTarget; setAt(Math.round(b.scrollLeft / Math.max(1, b.clientWidth))); }} className="no-bar flex snap-x snap-mandatory overflow-x-auto bg-mist lg:rounded-2xl">
         {list.map((src, i) => {
           const photo = <Photo src={src} alt={src === BOX_PHOTO ? `The ${STORE_NAME} gift box` : `${name}${color && `, ${color}`}, photo ${i + 1} of ${list.length}`} first={i === 0} />;
           return i === 0 ? <ViewTransition key={i} name={`watch-${slug}`}>{photo}</ViewTransition> : <div key={i} className="contents">{photo}</div>;

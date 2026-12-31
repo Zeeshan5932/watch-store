@@ -16,9 +16,9 @@ Online watch shop for Pakistan (cash on delivery) with a private admin panel. Ne
 - `db/schema.sql` tables, `db/samples.json` sample watches (added only when a local database is first created). `npm run samples` adds missing ones later, `npm run samples:replace` swaps the old drawn ones
 - `lib/lists.ts` saved watches (`/saved`, with a compare table) and recently seen ones. Only ids are kept in the browser, `/api/watches` gives the rest.
 - `components/running-dial.tsx` the two running clocks on the home page (time in Pakistan)
-- `app/manifest.ts`, `public/sw.js`, `public/offline.html`, `public/app` (icons), `components/install-app.tsx` make the shop installable. The service worker stores only the offline page, never prices, stock or orders. It runs only in the built website.
+- `app/manifest.ts`, `public/sw.js`, `public/offline.html`, `public/app` (icons), `components/install-app.tsx` make the shop installable (after changing the offline page, raise the number in `sw.js`). The service worker stores only the offline page, never prices, stock or orders. It runs only in the built website.
 - `components/logo.tsx` the silver logo from `public/logo`. It needs a dark background.
-- `app/globals.css` colours (black and gold, `.ivory` = the warm light sections, silver only for small details, `.lit` = light edge on watch photos, `:root:has(.admin)` makes the admin panel light), buttons and all animations
+- `app/globals.css` colours (pearl page, navy `bg-night`/`bg-band`/`.deep` parts that turn everything inside them light on dark, gold as accent, `.soft` = blue tint, `.lit` = thin edge on watch photos, `:root:has(.admin)` = admin panel), buttons and all animations
 - `public/photos/box-*.webp` the gift box (a 3D design, shown for watches with `gift_box`)
 - `public/photos` home and shop banners (one wide photo per category), `public/samples` sample watch photos (4:5)
 

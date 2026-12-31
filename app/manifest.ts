@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/", start_url: "/", scope: "/", display: "standalone", lang: "en",
     name: STORE_NAME, short_name: "Azvora",
     description: "Watches delivered across Pakistan. Pay by cash on delivery.",
-    background_color: "#0c0c0d", theme_color: "#0c0c0d", categories: ["shopping"],
+    background_color: "#0a1a33", theme_color: "#0a1a33", categories: ["shopping"],
     icons: [
       { src: "/app/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/app/icon-512.png", sizes: "512x512", type: "image/png" },

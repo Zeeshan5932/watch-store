@@ -28,7 +28,7 @@ export function Hero({ watches }: { watches: HeroWatch[] }) {
       <div className="absolute inset-0 hidden bg-linear-to-t from-night/85 via-night/10 via-40% to-transparent lg:block" />
       <div className="absolute inset-0 hidden bg-linear-to-r from-night/80 from-35% to-transparent to-65% lg:block" />
 
-      <div className="relative px-5 pb-5 sm:px-8 lg:px-12 lg:pb-8">
+      <div className="relative px-5 pb-5 sm:px-8 lg:px-12 lg:pb-10">
         <h1 className="arrive text-[2.45rem] leading-[1.06] sm:text-6xl xl:text-[5.25rem]"><span className="block">Choose it today.</span> <span className="block">Pay at your door.</span></h1>
         <div key={w.id} className="swap mt-5 flex flex-wrap items-center gap-x-8 gap-y-4 lg:mt-9">
           <p className="text-lg"><Link href={`/products/${w.slug}`} className="font-semibold underline-offset-4 hover:underline">{w.name}</Link><span className="ml-3 text-white/85"><Price p={w} /></span></p>
@@ -52,7 +52,6 @@ export function Hero({ watches }: { watches: HeroWatch[] }) {
             </button>
           </div>
         )}
-        <p className="mt-1 pr-16 text-sm lg:pr-0 text-white/85 lg:mt-6">Pay by cash on delivery. We call you before we send anything.</p>
       </div>
     </section>
   );

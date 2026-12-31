@@ -30,7 +30,7 @@ export default async function Shop(props: Props) {
         <h1 className="arrive relative px-5 pb-8 text-5xl sm:px-8 sm:text-6xl lg:px-12 lg:pb-12 lg:text-8xl">{heading(f)}</h1>
       </div>
       <ShopFilters key={JSON.stringify(f)} f={f} total={r.total} sale={sale > 0} />
-      <div className="pt-2">
+      <div className="pt-2 pb-20 lg:pb-28">
       {r.products.length ? <ProductGrid products={r.products} eager={4} color={f.color ?? colorIn(f.q ?? "")} /> : (
         <div className="px-4 py-10 sm:px-7 lg:px-11"><p className="mb-5 text-lg">{f.sale && !sale ? "No watch is on sale right now." : "No watch matches this search. Try fewer words or a wider price range."}</p><Link href="/products" className="btn-line">See all watches</Link></div>
       )}

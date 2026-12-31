@@ -1,28 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  /* Black and gold, for the silver logo. The admin panel changes some of these to light ones below. */
-  --color-page: #0c0c0d;
-  --color-mist: #22201d;
-  --color-band: #161513;
-  --color-night: #070707;
-  --color-line: #2e2b26;
-  --color-edge: #77705f;
-  --color-ink: #f4f0e7;
-  --color-ink-soft: #b0aa9c;
-  --color-gold: #c9a25a;
+  /* Watches and forms stand on pearl. Deep navy carries the silver logo: header, banners, footer (see "Navy parts" below). Gold is only an accent. */
+  --color-page: #f8f9fb;
+  --color-mist: #e8ecf3;
+  --color-band: #12294d;
+  --color-night: #0a1a33;
+  --color-line: #d3dae5;
+  --color-edge: #75808f;
+  --color-ink: #111a29;
+  --color-ink-soft: #4c596c;
+  --color-brand: #1b3f78;
+  --color-gold: #a3741f;
   --color-silver: #c6cad1;
-  --color-gold-light: #e2c27d;
-  --color-gold-ink: #e2c27d;
-  --color-danger: #f28b80;
-  --color-ok: #7fcf9f;
+  --color-gold-light: #e9c978;
+  --color-gold-ink: #80590f;
+  --color-danger: #b3261e;
+  --color-ok: #17694a;
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-head), system-ui, sans-serif;
   --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
 }
 
 @layer base {
-  html { scroll-padding-top: 6rem; color-scheme: dark; }
+  html { scroll-padding-top: 6rem; color-scheme: light; }
   body { @apply bg-page font-sans text-ink antialiased; }
   h1, h2, h3 { @apply font-display font-medium tracking-[-.015em] text-balance; }
   /* The low optical size keeps the thin strokes of the heading typeface readable. */
@@ -34,16 +35,18 @@
 }
 
 @utility btn {
-  @apply inline-flex whitespace-nowrap min-h-13 items-center justify-center gap-2 rounded px-8 font-semibold transition-colors duration-300 disabled:opacity-45;
+  @apply inline-flex whitespace-nowrap min-h-13 items-center justify-center gap-2 rounded-lg px-8 font-semibold transition-colors duration-300 disabled:opacity-45;
 }
 
 @layer components {
   /* Starts at the same left edge as the logo. */
   .wrap { @apply w-full max-w-[90rem] px-5 sm:px-8 lg:px-12; }
-  .btn-gold { @apply btn bg-gold-light text-night hover:bg-[#f2dba6]; }
-  .btn-line { @apply btn border border-edge hover:border-gold; }
+  /* The main button: blue on pearl, gold on the navy parts. */
+  .btn-gold { @apply btn; background: var(--main, var(--color-brand)); color: var(--on-main, white); }
+  .btn-gold:not(:disabled):hover { background: var(--main-hover, #132f5c); }
+  .btn-line { @apply btn border border-edge hover:border-gold hover:bg-ink/5; }
   .btn-danger { @apply btn bg-danger text-white hover:brightness-90; }
-  .field { @apply block rounded min-h-12 w-full border border-edge bg-page px-3.5 py-2.5 text-base text-ink placeholder:text-ink-soft/80 focus:border-gold; }
+  .field { @apply block rounded-lg min-h-12 w-full border border-edge bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-ink-soft/80 focus:border-gold; }
   .field[aria-invalid="true"] { border-color: var(--color-danger); }
   .label { @apply mb-1.5 block text-sm font-medium; }
   .link { @apply underline decoration-gold decoration-2 underline-offset-4 hover:decoration-ink; }
@@ -100,17 +103,17 @@
 
 .faq[open] summary svg { rotate: 45deg; }
 .faq summary::-webkit-details-marker { display: none; }
-/* Warm ivory sections between the black ones. Gold is darker here, so that it stays visible. */
-.ivory {
-  color-scheme: light;
-  --color-page: #f3ecdf; --color-mist: #e8dfce; --color-line: #d5c9b3; --color-edge: #857a65;
-  --color-ink: #17140f; --color-ink-soft: #5b5344; --color-gold: #8a6420; --color-gold-ink: #7a5a22;
-  background: var(--color-page); color: var(--color-ink);
+/* Navy parts: everything inside them turns light on dark. */
+.bg-night, .bg-band, .deep {
+  color-scheme: dark;
+  --color-page: #0a1a33; --color-mist: #1b3763; --color-line: #34507c; --color-edge: #8a9fc0;
+  --color-ink: #f4f6fa; --color-ink-soft: #bac7da; --color-gold: #e9c978; --color-gold-ink: #e9c978; --color-danger: #ffb0a6; --color-ok: #9adfbd;
+  --main: #e9c978; --main-hover: #f6dea0; --on-main: #0a1a33;
 }
-.ivory .btn-gold { background: #17140f; color: #f3ecdf; }
-.ivory .btn-gold:hover { background: #3a3224; }
-/* A soft charcoal light over the dark parts of a photo and a thin silver edge, so that no watch melts into the black page. Bright photos stay as they are. */
-.lit::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, #1b1a1a, #0c0c0d 75%); mix-blend-mode: screen; box-shadow: inset 0 0 0 1px rgb(198 202 209 / .16); }
+/* A soft blue tint between the pearl sections. */
+.soft { --color-page: #e2e8f1; --color-line: #bfcadb; background: var(--color-page); }
+/* A thin edge, so that bright photos do not melt into the pearl page. */
+.lit::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(10 26 51 / .1); }
 /* Admin is light and keeps one plain typeface. */
 :root:has(.admin) {
   color-scheme: light;
@@ -120,10 +123,10 @@
 .admin { --font-display: var(--font-sans); }
 
 /* On the home page of large screens the header is clear over the first photo and turns black while scrolling. */
-.site-header { background: var(--color-page); color: var(--color-ink); box-shadow: 0 1px 0 var(--color-line); }
+.site-header { background: #0a1a33; color: white; box-shadow: 0 1px 0 rgb(255 255 255 / .1); --color-gold: #e9c978; }
 @supports (animation-timeline: scroll()) {
   @media (min-width: 64rem) { .site-header[data-clear="true"] { animation: solid linear both; animation-timeline: scroll(); animation-range: 40vh 80vh; } }
-  @keyframes solid { from { background: transparent; color: white; box-shadow: none; } to { background: var(--color-page); color: var(--color-ink); } }
+  @keyframes solid { from { background: transparent; color: white; box-shadow: none; } to { background: #0a1a33; color: white; } }
 }
 .no-bar { scrollbar-width: none; }
 
