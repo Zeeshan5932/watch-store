@@ -1,6 +1,6 @@
 import { query } from "./db.ts";
 import { UserError } from "./orders.ts";
-import { isUuid, normalizePhone, type Review } from "./shared.ts";
+import { hasLink, isUuid, normalizePhone, type Review } from "./shared.ts";
 
 export const productReviews = (productId: string) =>
   query<Review>("select id, name, rating, body, visible, created_at from reviews where product_id = $1 and visible order by created_at desc limit 50", [productId]);
@@ -14,6 +14,7 @@ export async function addReview(r: { productId: string; orderNo: string; phone: 
   const phone = normalizePhone(r.phone), body = r.body.trim();
   if (!Number.isInteger(r.rating) || r.rating < 1 || r.rating > 5) throw new UserError("Choose 1 to 5 stars.");
   if (body.length < 5 || body.length > 1000) throw new UserError("Write a few words about the watch, up to 1000 letters.");
+  if (hasLink(body)) throw new UserError("Please leave web addresses out of your review.");
   if (!isUuid(r.productId) || !phone) throw new UserError("Enter the mobile number you ordered with.");
   const [o] = await query<{ id: string; name: string; status: string }>(
     `select o.id, o.name, o.status from orders o where o.order_no = $1 and o.phone = $2

@@ -124,6 +124,7 @@ test("only a buyer whose order was delivered can review, once", async () => {
   await assert.rejects(addReview(r), /after your watch is delivered/);
   for (const s of ["confirmed", "shipped", "delivered"] as const) await changeStatus(await idOf(o.order_no), s);
   await assert.rejects(addReview({ ...r, phone: "03445555555" }), /no order/);
+  await assert.rejects(addReview({ ...r, body: "Buy at https://spam.example" }), /web addresses/);
   await assert.rejects(addReview({ ...r, productId: (await product("frame-black")).id }), /no order/);
   await assert.rejects(addReview({ ...r, rating: 6 }), /stars/);
   await addReview(r);

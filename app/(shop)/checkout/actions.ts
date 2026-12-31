@@ -1,12 +1,15 @@
 "use server";
 import { rememberOrder } from "@/lib/my-orders";
-import { checkCustomer, placeOrder, UserError, type FieldErrors, type OrderInput } from "@/lib/orders";
+import { placeOrder, UserError, type OrderInput } from "@/lib/orders";
 import { allow, clientIp } from "@/lib/rate-limit";
+import { checkCustomer, type FieldErrors } from "@/lib/shared";
+import { refuseRobots } from "@/lib/spam";
 
 export type CheckoutResult = { token: string } | { error: string; fields?: FieldErrors };
 
-export async function submitOrder(raw: OrderInput): Promise<CheckoutResult> {
+export async function submitOrder(raw: OrderInput, trap: string): Promise<CheckoutResult> {
   try {
+    refuseRobots(trap);
     const input: OrderInput = {
       name: String(raw?.name ?? ""), phone: String(raw?.phone ?? ""), address: String(raw?.address ?? ""), city: String(raw?.city ?? ""),
       items: Array.isArray(raw?.items) ? raw.items.map((i) => ({ id: String(i?.id), qty: Number(i?.qty), color: String(i?.color ?? "").slice(0, 30) })) : [],

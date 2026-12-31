@@ -129,6 +129,28 @@ export function normalizePhone(input: string): string | null {
   return /^03\d{9}$/.test(d) ? d : null;
 }
 
+export type CustomerFields = { name: string; phone: string; address: string; city: string };
+export type FieldErrors = Partial<Record<keyof CustomerFields, string>>;
+const letters = (s: string) => s.match(/\p{L}/gu)?.length ?? 0;
+/** Web addresses never belong in a name, address or review. Almost every spam message has one. */
+export const hasLink = (s: string) => /https?:|www\.|<\s*a\b|\[url/i.test(s);
+/** The checkout form uses this while typing, and the server again before it saves an order. Urdu letters are fine. */
+export function checkCustomer(i: CustomerFields): FieldErrors {
+  const e: FieldErrors = {};
+  const len = (s: string) => s.trim().length;
+  if (len(i.name) < 3 || len(i.name) > 80 || letters(i.name) < 2 || hasLink(i.name)) e.name = "Enter your full name.";
+  if (!normalizePhone(i.phone)) e.phone = "Enter a Pakistani mobile number, like 0300 1234567.";
+  if (len(i.address) < 10 || len(i.address) > 300 || letters(i.address) < 3 || hasLink(i.address)) e.address = "Enter your full address: house, street and area.";
+  if (len(i.city) < 2 || len(i.city) > 60 || letters(i.city) < 2 || hasLink(i.city)) e.city = "Enter your city.";
+  return e;
+}
+
+/** The address of a visit as the statistics may see it. Order pages have a private key in their address, so they are never counted, and what people search for is left out. */
+export function visitAddress(url: string): string | null {
+  const u = new URL(url);
+  return /^\/(order|admin)(\/|$)/.test(u.pathname) ? null : u.origin + u.pathname;
+}
+
 const dateFmt = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" });
 export const formatDate = (d: Date | string) => dateFmt.format(new Date(d));
 const dayFmt = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Karachi" });

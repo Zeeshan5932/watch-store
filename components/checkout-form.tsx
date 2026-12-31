@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { submitOrder } from "@/app/(shop)/checkout/actions";
 import { cart, useReady, type CartLine } from "@/lib/cart";
-import type { FieldErrors } from "@/lib/orders";
+import { checkCustomer, type CustomerFields, type FieldErrors } from "@/lib/shared";
 import { SumRows, useTotals } from "./cart-view";
 import { Price } from "./price";
+import { Trap } from "./trap";
 
 const FIELDS = [
   { name: "name", label: "Full name", autoComplete: "name", max: 80 },
@@ -30,29 +31,39 @@ export function CheckoutForm({ only }: { only?: CartLine }) {
     e.preventDefault();
     if (busy) return;
     const form = e.currentTarget, d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const values: CustomerFields = { name: d.name, phone: d.phone, address: d.address, city: d.city };
+    const goToFirst = (e: FieldErrors) => { const f = FIELDS.find((f) => e[f.name]); if (f) (form.elements.namedItem(f.name) as HTMLElement | null)?.focus(); };
+    const wrong = checkCustomer(values);
+    if (Object.keys(wrong).length) { setBad(wrong); setError("Please correct the marked fields."); goToFirst(wrong); return; }
+    setError(undefined); setBad({});
     // One key per try. It is kept after a lost connection, so trying again cannot order twice.
     key.current ??= newKey();
     start(async () => {
       try {
-        const r = await submitOrder({ name: d.name, phone: d.phone, address: d.address, city: d.city, items: t.items, expectedTotal: t.total, requestKey: key.current! });
+        const r = await submitOrder({ ...values, items: t.items, expectedTotal: t.total, requestKey: key.current! }, d.leave_empty);
         if ("token" in r) { setDone(true); if (!only) cart.clear(); router.replace(`/order/${r.token}`); return; }
         key.current = undefined;
         setError(r.error); setBad(r.fields ?? {}); t.reload();
-        const first = FIELDS.find((f) => r.fields?.[f.name]);
-        if (first) (form.elements.namedItem(first.name) as HTMLElement | null)?.focus();
+        goToFirst(r.fields ?? {});
       } catch { setError("Connection problem. Check your internet and press Place order again."); }
     });
   };
 
+  // Leaving a field checks it, but an empty one is only marked when the order is placed.
+  const check = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name, value } = e.currentTarget as { name: keyof FieldErrors; value: string };
+    if (value.trim()) setBad((b) => ({ ...b, [name]: checkCustomer({ name: "", phone: "", address: "", city: "", [name]: value })[name] }));
+  };
   return (
-    <form onSubmit={submit} noValidate className="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-16">
+    <form onSubmit={submit} noValidate className="relative mt-8 grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-16">
+      <Trap />
       <div className="space-y-5">
         {FIELDS.map((f) => (
           <div key={f.name}>
             <label className="label" htmlFor={f.name}>{f.label}</label>
             <input id={f.name} name={f.name} className="field" type={"type" in f ? f.type : "text"} autoComplete={f.autoComplete} placeholder={"placeholder" in f ? f.placeholder : undefined}
-              maxLength={f.max} required aria-invalid={Boolean(bad[f.name])} aria-describedby={`${f.name}-help`} onChange={() => bad[f.name] && setBad({ ...bad, [f.name]: undefined })} />
-            <p id={`${f.name}-help`} className={`mt-1.5 text-sm ${bad[f.name] ? "text-danger" : "text-ink-soft"}`}>{bad[f.name] ?? ("hint" in f ? f.hint : "")}</p>
+              maxLength={f.max} required onBlur={check} aria-invalid={Boolean(bad[f.name])} aria-describedby={`${f.name}-help`} onChange={() => bad[f.name] && setBad({ ...bad, [f.name]: undefined })} />
+            <p id={`${f.name}-help`} className={`mt-1.5 text-sm ${bad[f.name] ? "text-danger" : "text-ink-soft"}`} aria-live="polite">{bad[f.name] ?? ("hint" in f ? f.hint : "")}</p>
           </div>
         ))}
         <p className="border border-edge bg-mist px-4 py-3.5"><span className="font-medium">Cash on delivery</span><span className="block text-sm text-ink-soft">Pay the rider when your order arrives.</span></p>

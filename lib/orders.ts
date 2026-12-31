@@ -2,7 +2,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import { query, tx } from "./db.ts";
 import { PRICED } from "./prices.ts";
 import {
-  deliveryFee, isUuid, NEXT_STATUS, normalizePhone,
+  checkCustomer, deliveryFee, isUuid, NEXT_STATUS, normalizePhone,
   type Order, type OrderItem, type OrderStatus, type Product, type Settings,
 } from "./shared.ts";
 
@@ -17,18 +17,6 @@ export type OrderInput = {
   /** Same key = same order, so a double tap never orders twice. */
   requestKey: string;
 };
-export type FieldErrors = Partial<Record<"name" | "phone" | "address" | "city", string>>;
-
-export function checkCustomer(i: Pick<OrderInput, "name" | "phone" | "address" | "city">): FieldErrors {
-  const e: FieldErrors = {};
-  const len = (s: string) => s.trim().length;
-  if (len(i.name) < 3 || len(i.name) > 80) e.name = "Enter your full name.";
-  if (!normalizePhone(i.phone)) e.phone = "Enter a Pakistani mobile number, like 0300 1234567.";
-  if (len(i.address) < 10 || len(i.address) > 300) e.address = "Enter your full address: house, street and area.";
-  if (len(i.city) < 2 || len(i.city) > 60) e.city = "Enter your city.";
-  return e;
-}
-
 const LETTERS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // no 0/O or 1/I/L, so it is easy to read out on a call
 const orderNumber = () => "WS-" + Array.from({ length: 7 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
 const MAX_OPEN_ORDERS = 3;

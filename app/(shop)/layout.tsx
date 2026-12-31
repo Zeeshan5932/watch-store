@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Visits } from "@/components/analytics";
 import { Header } from "@/components/header";
 import { Helper } from "@/components/helper";
 import { InstallApp, StartOffline } from "@/components/install-app";
@@ -23,6 +24,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <main id="main" className="flex-1">{children}</main>
       <Helper under={under} />
       <StartOffline />
+      <Visits />
       <footer className="bg-night text-white">
         <div className="grid gap-12 px-5 py-16 lg:py-20 sm:grid-cols-[2fr_1fr_1fr] sm:px-8 lg:px-12">
           <div className="max-w-sm">
