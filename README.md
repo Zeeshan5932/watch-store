@@ -21,6 +21,7 @@ Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` there, save, and restart.
 - **Discount on one watch:** open the watch and fill in "Sale price". Empty means no discount.
 - **Sale:** on the Sale page set a percentage for all watches or one category, with a first and last day. The shop shows it at the top of every page and ends it by itself. If a watch also has its own sale price, the customer pays the lower one.
 - **My orders:** customers see every order they placed on their device, with its status, on the My orders page. On another device they add it with the order number and mobile number.
+- **Install as an app:** customers press "Install the app" in the phone menu or at the bottom of the page. On an iPhone it explains Share > Add to Home Screen. The button appears only where installing works, and only on the live https website or after `npm run build` and `npm start`. Without internet the app shows its own page, because prices and stock always come live from the shop.
 - **Reviews:** only customers with a delivered order can write one. Hide or delete them on the Reviews page.
 - **Home page:** tick "Show it large at the top of the home page" on up to 4 watches. The second photo is used there, so make it a close one.
 - **Common questions and helper:** both use the answers in `lib/faq.ts`. The helper finds watches, answers these questions and checks an order. It follows fixed rules in English and Roman Urdu, costs nothing and never invents an answer.

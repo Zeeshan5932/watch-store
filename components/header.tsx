@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { saved } from "@/lib/lists";
 import { CATEGORIES } from "@/lib/shared";
 import { CartLines, CartTotals } from "./cart-view";
+import { InstallApp } from "./install-app";
 import { Logo } from "./logo";
 import { Heart } from "./save-button";
 
@@ -61,7 +62,7 @@ export function Header() {
           <div className="flex h-18 shrink-0 items-center justify-end"><Close onClick={closeMenu} label="Close menu" /></div>
           <nav aria-label="Menu" className="flex flex-1 flex-col">
             {[["/", "Home"], ["/products", "All watches"], ...CATEGORIES.map((c) => [`/products?category=${c.id}`, c.label])].map(([h, t]) => <Link key={h} href={h} onClick={closeMenu} className="border-b border-white/15 py-4 font-display text-3xl">{t}</Link>)}
-            <div className="mt-auto grid gap-1 pt-10 text-white/80">{[["/track", "My orders"], ["/saved", "Saved watches"], ["/faq", "Common questions"], ["/returns", "Delivery and returns"], ["/contact", "Contact"]].map(([h, t]) => <Link key={h} href={h} onClick={closeMenu} className="py-2">{t}</Link>)}</div>
+            <div className="mt-auto grid gap-1 pt-10 text-white/80">{[["/track", "My orders"], ["/saved", "Saved watches"], ["/faq", "Common questions"], ["/returns", "Delivery and returns"], ["/contact", "Contact"]].map(([h, t]) => <Link key={h} href={h} onClick={closeMenu} className="py-2">{t}</Link>)}<InstallApp className="mt-4" /></div>
           </nav>
         </div>
       </dialog>

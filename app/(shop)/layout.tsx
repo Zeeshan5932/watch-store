@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header } from "@/components/header";
 import { Helper } from "@/components/helper";
+import { InstallApp, StartOffline } from "@/components/install-app";
 import { Logo } from "@/components/logo";
 import { SocialLinks } from "@/components/social";
 import { getSettings } from "@/lib/products";
@@ -18,6 +19,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <Header />
       <main id="main" className="flex-1">{children}</main>
       <Helper />
+      <StartOffline />
       <footer className="border-t border-silver/35 bg-night text-white">
         <div className="grid gap-12 px-5 py-20 lg:py-28 sm:grid-cols-[2fr_1fr_1fr] sm:px-8 lg:px-12">
           <div className="max-w-sm">
@@ -25,6 +27,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <p className="mt-6 text-white/80">Watches delivered across Pakistan. We call to confirm every order. Pay by cash on delivery.</p>
             {s.whatsapp && <a className="btn-gold mt-6" href={whatsappLink(s.whatsapp, "Hello, I have a question about a watch.")} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>}
             <SocialLinks s={s} className="mt-6" />
+            <InstallApp className="mt-6" />
           </div>
           <nav aria-label="Categories"><ul>{CATEGORIES.map((c) => <li key={c.id}><Link className={a} href={`/products?category=${c.id}`}>{collectionName(c.id)}</Link></li>)}</ul></nav>
           <nav aria-label="Help"><ul>{[["/track", "My orders"], ["/faq", "Common questions"], ["/returns", "Delivery and returns"], ["/contact", "Contact"], ["/privacy", "Privacy"]].map(([h, t]) => <li key={h}><Link className={a} href={h}>{t}</Link></li>)}</ul></nav>

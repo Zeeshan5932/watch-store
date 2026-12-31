@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0c0d">
+<meta name="robots" content="noindex">
+<title>No internet | Azvora Collection</title>
+<style>
+  body { margin: 0; min-height: 100dvh; box-sizing: border-box; padding: 2rem 1.25rem; display: grid; align-content: center; justify-items: start; gap: 1.25rem; background: #0c0c0d; color: #f4f0e7; font: 1rem/1.6 system-ui, sans-serif; }
+  img { margin-left: -.5rem; }
+  h1 { margin: 0; font: 500 2.25rem/1.15 Georgia, serif; }
+  p { margin: 0; max-width: 34ch; color: #b0aa9c; }
+  button { min-height: 3.25rem; padding: 0 2rem; border: 0; border-radius: .25rem; background: #e2c27d; color: #070707; font: 600 1rem system-ui, sans-serif; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #c9a25a; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<img src="/app/icon-192.png" alt="Azvora Collection" width="96" height="96">
+<h1>No internet connection</h1>
+<p>Check your mobile data or Wi-Fi. Your cart and saved watches are still on this phone.</p>
+<button type="button" onclick="location.reload()">Try again</button>
+<script>addEventListener("online", () => location.reload());</script>
+</body>
+</html>
