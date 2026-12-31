@@ -165,9 +165,9 @@ export function ProductForm({ p }: { p?: Product }) {
             <label key={c.name} className="flex min-h-11 cursor-pointer items-center gap-2 border border-line px-3 has-checked:border-ink has-checked:bg-mist"><input type="checkbox" name="colors" value={c.name} defaultChecked={p?.colors.includes(c.name)} className="size-4 accent-gold" /><span className="size-4 rounded-full border border-black/25" style={{ background: c.hex }} />{c.name}</label>))}</div>
           <p className="mt-2 text-sm text-ink-soft">Tick the colours a customer can choose. All colours share the stock number above. Leave empty for no choice.</p>
         </fieldset>
-        <label className="block"><span className="label">Description</span><textarea className="field min-h-36" name="description" defaultValue={p?.description} maxLength={4000} /></label>
+        <label className="block"><span className="label">Description <span className="font-normal text-ink-soft">(shown for every colour, so do not name one colour)</span></span><textarea className="field min-h-36" name="description" defaultValue={p?.description} maxLength={4000} /></label>
         <div className="grid grid-cols-2 gap-4">
-          {t("brand", "Brand")}{t("movement", "Movement", "Quartz")}{t("dial_size", "Case size", "40 mm")}{t("strap", "Strap", "Brown leather")}{t("water_resistance", "Water resistance", "5 ATM")}{t("warranty", "Warranty", "1 year")}
+          {t("brand", "Brand")}{t("movement", "Movement", "Quartz")}{t("dial_size", "Case size", "40 mm")}{t("strap", "Strap", "Leather")}{t("water_resistance", "Water resistance", "5 ATM")}{t("warranty", "Warranty", "1 year")}
         </div>
       </div>
       <div className="space-y-6">

@@ -20,7 +20,8 @@ const find = cache((slug: string) => productBySlug(slug));
 
 export async function generateMetadata(p: Props): Promise<Metadata> {
   const w = await find((await p.params).slug);
-  return w ? { title: w.name, description: w.description.slice(0, 160), openGraph: { title: `${w.name}, ${money(w.price)}`, images: w.images.slice(0, 1) } } : {};
+  if (!w) notFound();
+  return { title: w.name, description: w.description.slice(0, 160), alternates: { canonical: `/products/${w.slug}` }, openGraph: { title: `${w.name}, ${money(w.price)}`, images: w.images.slice(0, 1) } };
 }
 
 export default async function ProductPage(props: Props) {
@@ -30,10 +31,19 @@ export default async function ProductPage(props: Props) {
   const shown = new Set(Object.values(p.photo_colors)), noPhoto = shown.size ? p.colors.filter((c) => !shown.has(c)) : [];
   const [related, s, reviews] = await Promise.all([relatedProducts(p), getSettings(), productReviews(p.id)]);
   const specs = ([["Brand", p.brand], ["Movement", p.movement], ["Case size", p.dial_size], ["Strap", p.strap], ["Water resistance", p.water_resistance], ["Warranty", p.warranty]] as const).filter(([, v]) => v);
+  // Price, stock and rating for Google. "<" is written as a code, so that no text can end the script early.
+  const url = `${process.env.SITE_URL}/products/${p.slug}`;
+  const google = JSON.stringify({
+    "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.slug, url, ...(p.description && { description: p.description }),
+    ...(p.images.length && { image: p.images.map((u) => new URL(u, url).href) }), ...(p.brand && { brand: { "@type": "Brand", name: p.brand } }), ...(p.colors.length && { color: p.colors.join(", ") }),
+    offers: { "@type": "Offer", url, price: p.price, priceCurrency: "PKR", availability: `https://schema.org/${p.stock ? "InStock" : "OutOfStock"}` },
+    ...(p.reviews && { aggregateRating: { "@type": "AggregateRating", ratingValue: Number((p.rating ?? 0).toFixed(1)), reviewCount: p.reviews } }),
+  }).replace(/</g, "\\u003c");
   return (
     <div className="pb-28 lg:pb-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: google }} />
       <ColourProvider key={first} first={first}>
-      <div className="pt-18 lg:mx-auto lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-14 lg:px-8 lg:pt-28 xl:px-0">
+      <div className="pt-18 lg:grid lg:max-w-[82rem] lg:grid-cols-2 lg:items-start lg:gap-14 lg:px-12 lg:pt-28">
         <Gallery p={{ images: p.images, photo_colors: p.photo_colors, name: p.name, slug: p.slug, gift_box: p.gift_box }} />
         <div className="px-5 pt-7 sm:px-8 lg:px-0 lg:pt-0">
           <nav aria-label="You are here" className="mb-5 text-ink-soft"><Link className="underline-offset-4 hover:underline" href="/products">Watches</Link> / <Link className="underline-offset-4 hover:underline" href={`/products?category=${p.category}`}>{categoryLabel(p.category)}</Link></nav>
@@ -48,7 +58,7 @@ export default async function ProductPage(props: Props) {
           {p.gift_box && <p className="mt-6 flex items-center gap-4"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden className="shrink-0 text-silver"><path d="M4.500 13h19v11h-19ZM3 8.500h22V13H3ZM14 8.500V24M14 8.500c-2-5-7.500-4.500-6-1 .5 1 3 1 6 1Zm0 0c2-5 7.500-4.500 6-1-.5 1-3 1-6 1Z" /></svg><span><span className="font-semibold">Comes in our Azvora gift box</span><span className="block text-ink-soft">Black, with a gold line and a soft cushion inside.</span></span></p>}
           {s.photo_promise && <p className="mt-6 flex gap-4 border-y border-line py-5"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden className="mt-0.5 shrink-0 text-silver"><path d="M3 8.5h5.5L10.5 5.5h7l2 3H25v14H3Z" /><circle cx="14" cy="15" r="4.5" /></svg><span><span className="font-semibold">See your own watch first</span><span className="block text-ink-soft">Before we send it, you get a photo of it on WhatsApp.</span></span></p>}
           <p className="mt-6 text-ink-soft">Pay by cash on delivery. {s.delivery_fee ? `Delivery ${money(s.delivery_fee)}${s.free_delivery_over ? `, free over ${money(s.free_delivery_over)}` : ""}.` : "Free delivery."} <Link className="link text-ink" href="/faq">Common questions</Link></p>
-          {s.whatsapp && <a className="btn-line mt-5" href={whatsappLink(s.whatsapp, `Hello, I have a question about ${p.name}.`)} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>}
+          {s.whatsapp && <a className="btn-line mt-5" href={whatsappLink(s.whatsapp, p.stock ? `Hello, I have a question about ${p.name}.` : `Hello, please tell me when ${p.name} is back in stock.`)} target="_blank" rel="noopener noreferrer">{p.stock ? "Ask on WhatsApp" : "Tell me when it is back"}</a>}
           {specs.length > 0 && (
             <dl className="mt-8 border-t border-line">
               {specs.map(([k, v]) => <div key={k} className="grid grid-cols-[9.5rem_1fr] border-b border-line py-3"><dt className="text-ink-soft">{k}</dt><dd>{v}</dd></div>)}

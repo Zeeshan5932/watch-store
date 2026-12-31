@@ -19,10 +19,12 @@ export function ShareButton({ name }: { name: string }) {
   const [done, setDone] = useState("");
   const share = async () => {
     const url = location.href.split("#")[0];
-    try {
-      if (navigator.share) await navigator.share({ title: name, url });
-      else { await navigator.clipboard.writeText(url); setDone("Link copied"); setTimeout(() => setDone(""), 2500); }
-    } catch (e) { if ((e as Error).name !== "AbortError") setDone("Could not share"); }
+    if (navigator.share) {
+      try { return await navigator.share({ title: name, url }); }
+      catch (e) { if ((e as Error).name === "AbortError") return; } // closed by the customer. Anything else: copy the link instead
+    }
+    setDone(await navigator.clipboard.writeText(url).then(() => "Link copied", () => "Could not copy"));
+    setTimeout(() => setDone(""), 2500);
   };
   return (
     <button type="button" onClick={share} className="btn-line flex-1 px-4">

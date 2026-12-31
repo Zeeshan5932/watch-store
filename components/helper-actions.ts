@@ -7,7 +7,7 @@ export async function askHelper(message: string, orderNo?: string, urdu?: boolea
     if (!(await allow(`helper:${await clientIp()}`, 60, 15))) return { text: "Too many questions at once. Please wait 15 minutes." };
     // Looking up an order counts together with the My orders page, so numbers cannot be guessed here.
     if (/\d{7}/.test(String(message)) && !(await allow(`track:${await clientIp()}`, 20, 15))) return { text: "Too many tries. Please wait 15 minutes." };
-    const ur = urdu === true || isUrdu(String(message ?? ""));
+    const ur = isUrdu(String(message ?? ""), urdu === true);
     return { urdu: ur, ...(await answer(String(message ?? ""), { orderNo: orderNo ? String(orderNo).slice(0, 12) : undefined, urdu: ur })) };
   } catch (e) {
     console.error("Helper failed", e);

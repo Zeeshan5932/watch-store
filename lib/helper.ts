@@ -1,19 +1,21 @@
 import { faqs } from "./faq.ts";
 import { trackOrder } from "./orders.ts";
-import { findProducts, getSettings, productsNamedIn } from "./products.ts";
-import { COLORS, money, photosFor, STATUS_LABEL, STATUS_NOTE, whatsappLink, type Product } from "./shared.ts";
+import { CATEGORY_WORDS, findProducts, getSettings, productsNamedIn } from "./products.ts";
+import { colorIn, money, photosFor, STATUS_LABEL, STATUS_NOTE, whatsappLink, type ShopProduct } from "./shared.ts";
 
 /** The shop's automatic helper. It uses fixed rules and the shop's own data, so it never makes up a price or a promise. */
-export type Reply = { text: string; watches?: { slug: string; name: string; price: number; image: string | null; color?: string }[]; links?: { href: string; label: string }[]; orderNo?: string };
-export const isUrdu = (text: string) => text.toLowerCase().split(/[^a-z]+/).some((w) => URDU.has(w));
+export type Reply = { text: string; watches?: { slug: string; name: string; price: number; image: string | null; color?: string; soldOut?: boolean }[]; links?: { href: string; label: string }[]; orderNo?: string };
+/** The language of this message. A number or a single name has none, so then the language from before stays. */
+export function isUrdu(text: string, before = false) {
+  const words = text.toLowerCase().split(/[^a-z]+/), english = words.some((w) => ENGLISH.has(w));
+  // "to" is a word in both languages.
+  if (words.some((w) => URDU.has(w) && !(w === "to" && english))) return true;
+  return english ? false : before;
+}
+const ENGLISH = new Set("the are you what which how does can could i my we it show want need have has when where who why there any under with for from hello hi thanks thank please".split(" "));
 
 const URDU = new Set("kya hai hain kaise kesy kaisay kitna kitne kitni ghari ghariyan kahan mujhe chahiye chahye kab karna mein mera meri ka ki ko koi aur nahi ap aap dikhao dikhayen batao btao sasti sasta acha achi salam assalam hazar kr to wapsi wapas wapis kharab nikli khareedna kharidna mangwani mangwana paise paisay kahan tak wali wala milega milegi milta milti".split(" "));
-const CATEGORY: Record<string, string> = {
-  men: "men", mens: "men", man: "men", gents: "men", mard: "men", mardana: "men", husband: "men",
-  women: "women", womens: "women", woman: "women", ladies: "women", lady: "women", girls: "women", larki: "women", zanana: "women", wife: "women",
-  smart: "smart", smartwatch: "smart", smartwatches: "smart", digital: "smart", sports: "sports", sport: "sports", sporty: "sports",
-};
-const SHOPPING = new Set("watch watches ghari ghariyan ghadi show suggest recommend best new latest cheap cheapest sasti sasta gift tohfa price prices qeemat".split(" "));
+const SHOPPING = new Set("watch watches ghari ghariyan ghadi show suggest recommend best new latest cheap cheapest sasti sasta gift tohfa price prices qeemat stock available mojood".split(" "));
 const TRACKING = new Set("track tracking status parcel kahan where".split(" "));
 
 /** Understands 30000, 30,000, 30k and "30 hazar". */
@@ -27,12 +29,12 @@ export function budget(text: string): number | null {
 /** Words found in many questions count less than words that name one topic. */
 const COMMON = new Set("order pay payment when time change".split(" "));
 
-const card = (p: Product, color?: string) => ({ slug: p.slug, name: p.name, price: p.price, image: photosFor(p, color ?? p.colors[0] ?? "")[0] ?? null, color });
+const card = (p: ShopProduct, color?: string) => ({ slug: p.slug, name: p.name, price: p.price, image: photosFor(p, color ?? p.colors[0] ?? "")[0] ?? null, color, soldOut: p.stock === 0 });
 
 export async function answer(message: string, before: { orderNo?: string; urdu?: boolean } = {}): Promise<Reply> {
   const text = message.toLowerCase().slice(0, 300), words = text.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
   const has = (set: Set<string>) => words.some((w) => set.has(w));
-  const ur = before.urdu || isUrdu(text), say = (en: string, roman: string) => (ur ? roman : en);
+  const ur = isUrdu(text, before.urdu), say = (en: string, roman: string) => (ur ? roman : en);
   const s = await getSettings();
   const contact = s.whatsapp ? [{ href: whatsappLink(s.whatsapp, "Hello, I have a question."), label: "WhatsApp" }] : [{ href: "/contact", label: say("Contact us", "Rabta karein") }];
 
@@ -58,17 +60,18 @@ export async function answer(message: string, before: { orderNo?: string; urdu?:
   }
 
   // 3. Shopping by type, colour, movement or budget.
-  const max = budget(text), category = words.map((w) => CATEGORY[w]).find(Boolean);
-  const color = [...COLORS].sort((a, b) => b.name.length - a.name.length).find((c) => new RegExp(`\\b${c.name.toLowerCase()}\\b`).test(text))?.name;
+  const max = budget(text), category = words.map((w) => (Object.hasOwn(CATEGORY_WORDS, w) ? CATEGORY_WORDS[w] : undefined)).find(Boolean);
+  const color = colorIn(text);
   const q = words.includes("automatic") ? "automatic" : words.includes("leather") ? "leather" : undefined;
   const wants = Boolean(max || category || color || q);
   if (!best.n && (wants || has(SHOPPING))) {
     const f = { category, color, q, max: max ? String(max) : undefined, sort: /cheap|sast/.test(text) ? "price-low" : undefined };
-    const r = await findProducts(f);
-    const inStock = r.products.filter((p) => p.stock > 0).slice(0, 3);
+    const [r, inStock] = await Promise.all([findProducts(f), findProducts(f, { inStock: true })]);
     const href = `/products?${new URLSearchParams(Object.entries(f).filter((e): e is [string, string] => Boolean(e[1])))}`;
-    if (!inStock.length) return { text: say("I found no watch like that right now. Try a higher price or another colour.", "Abhi aisi koi watch nahi mili. Thori zyada qeemat ya koi aur rang dekhein."), links: [{ href: "/products", label: say("See all watches", "Sab watches dekhein") }] };
-    return { text: say("Here is what we have:", "Ye dekhein:"), watches: inStock.map((p) => card(p, color)), links: [{ href, label: say(`See all ${r.total}`, `Sab ${r.total} dekhein`) }] };
+    if (!r.total) return { text: say("I found no watch like that right now. Try a higher price or another colour.", "Abhi aisi koi watch nahi mili. Thori zyada qeemat ya koi aur rang dekhein."), links: [{ href: "/products", label: say("See all watches", "Sab watches dekhein") }] };
+    const found = inStock.total ? say("Here is what we have:", "Ye dekhein:")
+      : wants ? say("These match, but they are sold out right now:", "Ye milti hain, lekin abhi khatam hain:") : say("Every watch is sold out right now. These are some of them:", "Abhi sab watches khatam hain. In mein se kuch ye hain:");
+    return { text: found, watches: (inStock.total ? inStock : r).products.slice(0, 3).map((p) => card(p, color)), links: [{ href, label: say(`See all ${r.total}`, `Sab ${r.total} dekhein`) }] };
   }
 
   // 4. A question from the FAQ.

@@ -61,8 +61,8 @@ export function faqs(s: Settings): Faq[] {
     },
     {
       q: "Does the watch come in a gift box?",
-      a: "Every watch that says \"gift box\" comes in our black Azvora box with a cushion inside. The last photo of the watch shows the box.",
-      ur: "Jis watch par \"gift box\" likha hai wo hamare black Azvora box mein aati hai, andar cushion ke saath. Watch ki aakhri photo mein box dikhaya gaya hai.",
+      a: !s.gift_boxes ? "Not at the moment. When a watch comes in a gift box, its page says so." : "Every watch that says \"gift box\" comes in our black Azvora box with a cushion inside. The last photo of the watch shows the box.",
+      ur: !s.gift_boxes ? "Abhi nahi. Jo watch gift box mein aati ho, us ke page par likha hota hai." : "Jis watch par \"gift box\" likha hai wo hamare black Azvora box mein aati hai, andar cushion ke saath. Watch ki aakhri photo mein box dikhaya gaya hai.",
       words: ["box", "packing", "packaging", "dabba"],
     },
     {

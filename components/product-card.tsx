@@ -2,14 +2,14 @@
 import Link from "next/link";
 import { useState, ViewTransition } from "react";
 import { buyLink, watchLink } from "@/lib/cart";
-import { categoryLabel, LOW_STOCK, photosFor, type Product } from "@/lib/shared";
+import { categoryLabel, LOW_STOCK, photosFor, type CardProduct } from "@/lib/shared";
 import { Off, Price } from "./price";
 import { SaveButton } from "./save-button";
 import { Stars } from "./stars";
 import { Swatches } from "./swatches";
 import { WatchImage } from "./watch-image";
 
-export function ProductCard({ p, priority, first }: { p: Product; priority?: boolean; first?: string }) {
+export function ProductCard({ p, priority, first }: { p: CardProduct; priority?: boolean; first?: string }) {
   const [color, setColor] = useState(first && p.colors.includes(first) ? first : p.colors[0] ?? "");
   const photos = photosFor(p, color);
   const sizes = "(min-width: 1024px) 25vw, 50vw";
@@ -42,7 +42,7 @@ export function ProductCard({ p, priority, first }: { p: Product; priority?: boo
     </article>
   );
 }
-export const ProductGrid = ({ products, eager = 0, color }: { products: Product[]; eager?: number; color?: string }) => (
+export const ProductGrid = ({ products, eager = 0, color }: { products: CardProduct[]; eager?: number; color?: string }) => (
   <div className="grid grid-cols-2 gap-x-3 gap-y-10 px-5 sm:gap-x-6 sm:px-8 lg:grid-cols-4 lg:gap-y-20 lg:px-12">
     {products.map((p, i) => <ProductCard key={p.id} p={p} first={color} priority={i < eager} />)}
   </div>

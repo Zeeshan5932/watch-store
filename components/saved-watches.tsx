@@ -3,13 +3,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useReady } from "@/lib/cart";
 import { saved, useWatches } from "@/lib/lists";
-import { categoryLabel, photosFor, type Product } from "@/lib/shared";
+import { categoryLabel, photosFor, type CardProduct } from "@/lib/shared";
 import { Price } from "./price";
 import { ProductGrid } from "./product-card";
 import { Stars } from "./stars";
 import { WatchImage } from "./watch-image";
 
-const ROWS: [string, (p: Product) => React.ReactNode][] = [
+const ROWS: [string, (p: CardProduct) => React.ReactNode][] = [
   ["Price", (p) => <span className="font-semibold"><Price p={p} /></span>], ["Stock", (p) => (p.stock ? "In stock" : "Sold out")],
   ["Type", (p) => categoryLabel(p.category)], ["Movement", (p) => p.movement], ["Case size", (p) => p.dial_size], ["Strap", (p) => p.strap], ["Gift box", (p) => (p.gift_box ? "Yes" : "No")],
   ["Colours", (p) => p.colors.join(", ")], ["Water resistance", (p) => p.water_resistance], ["Warranty", (p) => p.warranty],

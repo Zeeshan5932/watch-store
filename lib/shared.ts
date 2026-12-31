@@ -52,12 +52,19 @@ export type Product = {
   /** Only filled in for shop lists and the watch page. */
   rating?: number | null; reviews?: number;
 };
+/** What the shop pages get. The rest is for the admin panel and never reaches the customer's browser. */
+export type ShopProduct = Omit<Product, "added_by" | "changed_by" | "changed_at" | "created_at" | "active" | "featured">;
+/** What a watch card and the comparison show. */
+export type CardProduct = Omit<ShopProduct, "brand" | "description" | "sale_price">;
 /** Colours the shop can offer. Add a line here to offer another one. */
 export const COLORS = [
   { name: "Black", hex: "#17181b" }, { name: "Silver", hex: "#c9ccd1" }, { name: "Gold", hex: "#c9a04e" }, { name: "Rose gold", hex: "#cf9379" },
   { name: "White", hex: "#ffffff" }, { name: "Grey", hex: "#7c8087" }, { name: "Blue", hex: "#24406f" }, { name: "Green", hex: "#24523d" },
   { name: "Brown", hex: "#6b4327" }, { name: "Red", hex: "#a02a25" },
 ];
+/** The shop's colour named in this text, "rose gold" before "gold". */
+export const colorIn = (text: string) =>
+  [...COLORS].sort((a, b) => b.name.length - a.name.length).find((c) => new RegExp(`\\b${c.name.toLowerCase()}\\b`).test(text.toLowerCase().replace(/\bgray\b/g, "grey")))?.name;
 /** The photos for one colour first, then the ones that fit every colour. Without a photo in that colour, the other photos stay. */
 export function photosFor(p: Pick<Product, "images" | "photo_colors">, color: string) {
   const own = p.images.filter((u) => color && p.photo_colors[u] === color), any = p.images.filter((u) => !p.photo_colors[u]);
@@ -93,7 +100,7 @@ export function socialLink(id: SocialId, input: string): string | null {
 }
 
 export type Settings = { delivery_fee: number; free_delivery_over: number; whatsapp: string; email: string; /** Send a WhatsApp photo of the watch before shipping. */ photo_promise: boolean;
-  sale_name: string; sale_percent: number; sale_category: "" | Category; /** "2027-01-05" */ sale_starts: string | null; sale_ends: string | null; /** The sale runs today. */ sale_on: boolean } & Record<SocialId, string>;
+  sale_name: string; sale_percent: number; sale_category: "" | Category; /** "2027-01-05" */ sale_starts: string | null; sale_ends: string | null; /** The sale runs today. */ sale_on: boolean; /** At least one watch in the shop comes in a gift box. */ gift_boxes: boolean } & Record<SocialId, string>;
 export type Order = {
   id: string; order_no: string; token: string; name: string; phone: string; address: string; city: string;
   subtotal: number; delivery_fee: number; total: number; status: OrderStatus; stock_restored: boolean; created_at: Date;

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { Product } from "./shared";
+import type { CardProduct } from "./shared";
 
 // Lists of watch ids kept in this browser. Names, prices and stock always come from the server.
 const EMPTY: string[] = [];
@@ -35,7 +35,7 @@ export const saved = list("watch-saved", 50), seen = list("watch-seen", 7);
 
 /** Current details of these watches, in the same order. Watches no longer in the shop are left out. */
 export function useWatches(ids: string[]) {
-  const [state, setState] = useState<{ asked: string[]; found: Product[] }>({ asked: EMPTY, found: [] });
+  const [state, setState] = useState<{ asked: string[]; found: CardProduct[] }>({ asked: EMPTY, found: [] });
   const [error, setError] = useState(false), [turn, setTurn] = useState(0);
   const missing = ids.some((id) => !state.asked.includes(id)), key = ids.join(",");
   useEffect(() => {
@@ -43,7 +43,7 @@ export function useWatches(ids: string[]) {
     const c = new AbortController();
     fetch(`/api/watches?ids=${key}`, { signal: c.signal, cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((found: Product[]) => { setError(false); setState({ asked: key.split(","), found }); })
+      .then((found: CardProduct[]) => { setError(false); setState({ asked: key.split(","), found }); })
       .catch(() => { if (!c.signal.aborted) setError(true); });
     return () => c.abort();
   }, [key, missing, turn]);

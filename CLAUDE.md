@@ -29,7 +29,7 @@ Online watch shop for Pakistan (cash on delivery) with a private admin panel. Ne
 - `db/schema.sql` runs on every start. New columns go at its end with `add column if not exists`.
 - `products.photo_colors` says which colour each photo shows. Always pick photos with `photosFor()`.
 - Cash on delivery only. Easypaisa and JazzCash were removed; their columns stay for old orders.
-- The price a customer pays is `NOW_PRICE` in `lib/prices.ts` (normal price, `products.sale_price`, or the sale in `settings`: the lowest). Read products for the shop through `lib/products.ts`, never `select price` directly.
+- The price a customer pays is `NOW_PRICE` in `lib/prices.ts` (normal price, `products.sale_price`, or the sale in `settings`: the lowest). Read products for the shop through `lib/products.ts`, never `select price` directly. Its rows (`ShopProduct`) hold only what customers may see.
 - Prices are whole rupees. Times are shown in Asia/Karachi.
 - Animations are CSS only and must respect `prefers-reduced-motion`. Keep checkout and admin plain.
 - `data/`, `.env.local` and `.env.live` hold real data and secrets. Never commit or delete them without asking.

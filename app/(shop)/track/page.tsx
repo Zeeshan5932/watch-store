@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "My orders" };
 export default async function MyOrders() {
   const orders = await myOrders();
   return (
-    <div className="mx-auto max-w-3xl px-5 pt-32 pb-24 sm:pt-36">
+    <div className="wrap pt-32 pb-24 sm:pt-36"><div className="max-w-3xl">
       <h1 className="text-4xl sm:text-5xl">My orders</h1>
       {orders.length ? (
         <>
@@ -27,6 +27,6 @@ export default async function MyOrders() {
         </>
       ) : <p className="mt-6 max-w-prose text-lg text-ink-soft">Every order you place on this device appears here, with its status. Nothing here yet. <Link href="/products" className="link text-ink">See all watches</Link></p>}
       <section className="mt-16"><h2 className="text-2xl">Ordered on another device?</h2><TrackForm /></section>
-    </div>
+    </div></div>
   );
 }

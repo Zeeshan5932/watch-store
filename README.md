@@ -12,6 +12,8 @@ On a new computer, install Node.js, then run `npm install` and `npm run setup` o
 Open http://localhost:3000/admin. Your email and password are in the file `.env.local`.
 Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` there, save, and restart.
 
+The live website has its own login. Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10+ characters) under Environment Variables of your hosting, then deploy again. A new password logs out every old session.
+
 - **Watches:** add, edit, hide or delete. To remove the sample watches, tick "Select all on this page", then "Delete selected". They do not come back.
 - **Sample watches again:** stop the site, run `npm run samples`, start it again. It adds missing samples and gives samples without colours their sample colours. Nothing else changes.
 - **Old drawn samples:** stop the site, run `npm run samples:replace`. It deletes only watches that still show just the first drawn pictures, and adds the photographed ones.

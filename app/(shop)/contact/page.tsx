@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Contact" };
 export default async function Contact() {
   const s = await getSettings();
   return (
-    <div className="mx-auto max-w-2xl px-5 pt-32 pb-24 sm:pt-36">
+    <div className="wrap pt-32 pb-24 sm:pt-36">
       <h1 className="text-4xl sm:text-5xl">Contact us</h1>
       <p className="mt-5 text-lg text-ink-soft">Have your order number ready if your question is about an order.</p>
       <div className="mt-8 flex flex-wrap gap-3">

@@ -4,13 +4,16 @@ import { Helper } from "@/components/helper";
 import { InstallApp, StartOffline } from "@/components/install-app";
 import { Logo } from "@/components/logo";
 import { SocialLinks } from "@/components/social";
-import { getSettings } from "@/lib/products";
+import type { Metadata } from "next";
+import { getSettings, menBudget } from "@/lib/products";
 import { CATEGORIES, collectionName, saleText, whatsappLink } from "@/lib/shared";
 
 export const dynamic = "force-dynamic";
+/** Each page names its own address, so search engines do not count one page twice. */
+export const metadata: Metadata = { alternates: { canonical: "./" } };
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
-  const s = await getSettings();
+  const [s, under] = await Promise.all([getSettings(), menBudget()]);
   const a = "inline-block py-1.5 text-white/80 underline-offset-4 hover:text-white hover:underline";
   return (
     <div className="flex min-h-dvh flex-col">
@@ -18,7 +21,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       {s.sale_on && <Link href="/products?sale=1" className="block bg-gold-light px-5 py-2.5 text-center font-medium text-night hover:underline">{s.sale_name && `${s.sale_name}: `}{saleText(s)}</Link>}
       <Header />
       <main id="main" className="flex-1">{children}</main>
-      <Helper />
+      <Helper under={under} />
       <StartOffline />
       <footer className="border-t border-silver/35 bg-night text-white">
         <div className="grid gap-12 px-5 py-20 lg:py-28 sm:grid-cols-[2fr_1fr_1fr] sm:px-8 lg:px-12">
